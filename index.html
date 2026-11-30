@@ -1245,7 +1245,7 @@ html.ds-glass .card,html.ds-glass .ibx,html.ds-glass .kp:not(.hot),html.ds-glass
 <script src="config.js"></script>
 <script>
 'use strict';
-const VERSION = 'V1.12.1';
+const VERSION = 'V1.12.2';
 const APP_NAME = 'دفتر | DFTR';
 const API_URL = String(window.DFTR_API_URL || '').trim();
 const LS = {
@@ -3789,6 +3789,9 @@ const SUB_BRANDS = [
   { re: 'fitness time|وقت اللياقة', n: 'وقت اللياقة', k: '🏋️ رياضة', c: '#E86E0E', t: 'F' }
 ];
 const SUB_CYC = { m: ['شهري', 1], q: ['كل 3 أشهر', 3], y: ['سنوي', 12] };
+/* الدورة: m / q / y أو «مخصص» بعدد أيام: d28 = كل 28 يوم */
+function subCycDays(c){ const m = /^d(\d+)$/.exec(String(c || '')); return m && +m[1] > 0 ? +m[1] : 0; }
+function subCycLabel(c){ const d = subCycDays(c); return d ? 'كل ' + d + ' يوم' : (SUB_CYC[c] || SUB_CYC.m)[0]; }
 
 function subKindColor(k){ const x = SUB_KINDS.find(z => z[0] === k); return x ? x[1] : '#7A7F99'; }
 function subRe(s){ try { return new RegExp(s.match, 'i'); } catch(e){ return { test: v => String(v).toLowerCase().indexOf(String(s.match).toLowerCase()) !== -1 }; } }
@@ -3807,13 +3810,15 @@ function subCharges(s){
 }
 /* حساب كل اشتراك: المبلغ، الدورة، آخر خصم، القادم، والشهري المكافئ */
 function subInfo(s){
-  const ch = subCharges(s), last = ch[ch.length - 1], cyc = SUB_CYC[s.cycle] ? s.cycle : 'm', mo = SUB_CYC[cyc][1];
+  const ch = subCharges(s), last = ch[ch.length - 1], dd = subCycDays(s.cycle), cyc = dd ? 'd' + dd : SUB_CYC[s.cycle] ? s.cycle : 'm', mo = dd ? dd / 30.4375 : SUB_CYC[cyc][1];
   const recent = ch.slice(-3).map(t => num(t.amount)), auto = recent.length ? sum(recent, x => x) / recent.length : 0;
   const amount = num(s.amount) || r2(auto), varies = !num(s.amount) && recent.length > 1 && Math.max.apply(null, recent) > Math.min.apply(null, recent) * 1.15;
   const lastD = last ? String(last.date) : String(s.last || '');
   let next = '';
   const today = todayKey();
-  if(lastD){ next = shiftMonth(lastD.slice(0, 7), mo) + '-' + String(Math.min(28, +(s.day || lastD.slice(8)) || 1)).padStart(2, '0'); while(next < today) next = shiftMonth(next.slice(0, 7), mo) + next.slice(7); }
+  if(lastD && dd){ next = addDays(lastD.slice(0, 10), dd); while(next < today) next = addDays(next, dd); }
+  else if(lastD){ next = shiftMonth(lastD.slice(0, 7), mo) + '-' + String(Math.min(28, +(s.day || lastD.slice(8)) || 1)).padStart(2, '0'); while(next < today) next = shiftMonth(next.slice(0, 7), mo) + next.slice(7); }
+  else if(dd && s.added){ next = String(s.added).slice(0, 10); while(next < today) next = addDays(next, dd); }
   else if(+s.day){ next = today.slice(0, 7) + '-' + String(Math.min(28, +s.day)).padStart(2, '0'); if(next < today) next = shiftMonth(next.slice(0, 7), mo) + next.slice(7); }
   const months = [];
   for(let i = 5; i >= 0; i--){ const m = shiftMonth(monthKey(), -i); months.push(sum(ch.filter(t => String(t.date).slice(0, 7) === m), t => num(t.amount))); }
@@ -3884,7 +3889,7 @@ function subRowHTML(x){
   const mx = Math.max.apply(null, x.months.concat([1]));
   return '<div class="item act srow" data-sub="' + esc(x.s.id) + '">' + subAvatar(x.s, 42) +
     '<div class="sm"><div class="r1"><span class="n">' + esc(x.s.name) + '</span><span class="a num">' + (x.varies ? '≈ ' : '') + money(x.amount) + '</span></div>' +
-    '<div class="r2"><span>' + SUB_CYC[x.cyc][0] + (x.next ? ' · القادم ' + esc(relDay(x.next)) : '') + (x.s.source === 'auto' ? ' · 🤖' : '') + '</span>' +
+    '<div class="r2"><span>' + subCycLabel(x.cyc) + (x.next ? ' · القادم ' + esc(relDay(x.next)) : '') + (x.s.source === 'auto' ? ' · 🤖' : '') + '</span>' +
     '<span class="spk">' + x.months.map(v => '<i style="height:' + Math.max(8, pct(v, mx)) + '%;' + (v ? '' : 'opacity:.25') + '"></i>').join('') + '</span></div></div></div>';
 }
 function bindSubs(root){
@@ -3896,14 +3901,15 @@ function bindSubs(root){
 function subForm(s){
   const isNew = !s; s = s || { name: '', kind: '📱 اتصالات', amount: '', cycle: 'm', day: '', match: '', note: '', active: 'TRUE', source: 'manual' };
   const I = s.id ? subInfo(s) : null;
-  let kind = s.kind || '🔁 أخرى', cyc = SUB_CYC[s.cycle] ? s.cycle : 'm', on = subActive(s);
+  let kind = s.kind || '🔁 أخرى', cyc = subCycDays(s.cycle) ? 'd' : SUB_CYC[s.cycle] ? s.cycle : 'm', on = subActive(s);
   const b = openSheet(sheetHead(isNew ? '＋ اشتراك أو فاتورة' : esc(s.name)) +
-    (I ? '<div class="subtop">' + subAvatar(s, 56) + '<div><div class="amt num" style="margin:0">' + (I.varies ? '≈ ' : '') + money(I.amount) + '</div><div class="hint" style="margin:0">' + SUB_CYC[I.cyc][0] + (I.next ? ' · القادم ' + esc(relDay(I.next)) : '') + ' · دفعت آخر سنة <b class="num">' + money0(I.paidYear) + '</b></div></div></div>' : '') +
+    (I ? '<div class="subtop">' + subAvatar(s, 56) + '<div><div class="amt num" style="margin:0">' + (I.varies ? '≈ ' : '') + money(I.amount) + '</div><div class="hint" style="margin:0">' + subCycLabel(I.cyc) + (I.next ? ' · القادم ' + esc(relDay(I.next)) : '') + ' · دفعت آخر سنة <b class="num">' + money0(I.paidYear) + '</b></div></div></div>' : '') +
     '<div class="flabel">الاسم</div><input id="sbN" class="fin rtl" value="' + esc(s.name) + '" placeholder="مثلاً: نتفلكس، فاتورة الكهرباء">' +
     '<div class="flabel">النوع</div><div class="pchips">' + SUB_KINDS.map(k => '<button class="chip' + (k[0] === kind ? ' on' : '') + '" data-sk="' + esc(k[0]) + '">' + esc(k[0]) + '</button>').join('') + '</div>' +
     '<div class="row2"><div><div class="flabel">المبلغ (فاضي = من آخر الخصومات)</div><input id="sbA" class="fin" inputmode="decimal" value="' + esc(s.amount || '') + '" placeholder="' + (I ? r2(I.amount) : '0') + '"></div>' +
     '<div><div class="flabel">يوم الخصم</div><input id="sbD" class="fin" inputmode="numeric" value="' + esc(s.day || '') + '" placeholder="1–28"></div></div>' +
-    '<div class="flabel">الدورة</div><div class="seg" id="sbC">' + Object.keys(SUB_CYC).map(k => '<button data-cy="' + k + '" class="' + (k === cyc ? 'on' : '') + '">' + SUB_CYC[k][0] + '</button>').join('') + '</div>' +
+    '<div class="flabel">الدورة</div><div class="seg" id="sbC">' + Object.keys(SUB_CYC).concat(['d']).map(k => '<button data-cy="' + k + '" class="' + (k === cyc ? 'on' : '') + '">' + (k === 'd' ? 'مخصص' : SUB_CYC[k][0]) + '</button>').join('') + '</div>' +
+    '<div id="sbDW"' + (cyc === 'd' ? '' : ' hidden') + '><div class="flabel">كل كم يوم يتجدد؟</div><div class="row2" style="align-items:center"><input id="sbDays" class="fin" inputmode="numeric" value="' + (subCycDays(s.cycle) || 28) + '" placeholder="28"><div class="pchips" style="margin:0">' + [7, 14, 28, 30, 90].map(n => '<button class="chip" data-dq="' + n + '">' + n + '</button>').join('') + '</div></div></div>' +
     '<div class="flabel">كلمة من اسم التاجر في رسالة البنك</div><input id="sbM" class="fin" dir="ltr" value="' + esc(s.match || '') + '" placeholder="NETFLIX">' +
     '<p class="hint" style="margin-top:4px">عن طريقها يربط دفتر الخصومات بالاشتراك. اتركها فاضية لو تدفعه بطريقة ثانية.</p>' +
     '<div class="flabel">ملاحظة</div><input id="sbT" class="fin rtl" value="' + esc(s.note || '') + '">' +
@@ -3912,11 +3918,14 @@ function subForm(s){
     (I && I.ch.length ? '<div class="flabel" style="margin-top:16px">آخر الخصومات</div><div class="list">' + I.ch.slice(-8).reverse().map(t => '<div class="item"><div class="r1"><span class="n">' + esc(dayLabel(t.date)) + '</span><span class="a num">' + money(t.amount) + '</span></div><div class="r2"><span>' + esc(t.merchant) + '</span><span>' + esc(t.bank || '') + '</span></div></div>').join('') + '</div>' : '') +
     (isNew ? '' : '<button class="btn ghost" id="sbDel">' + (s.source === 'auto' ? 'إخفاء (مو اشتراك)' : 'حذف') + '</button>'));
   bindChips(b, 'data-sk', v => { kind = v; });
-  b.querySelectorAll('[data-cy]').forEach(x => x.onclick = () => { cyc = x.dataset.cy; b.querySelectorAll('[data-cy]').forEach(y => y.classList.toggle('on', y === x)); });
+  b.querySelectorAll('[data-cy]').forEach(x => x.onclick = () => { cyc = x.dataset.cy; b.querySelectorAll('[data-cy]').forEach(y => y.classList.toggle('on', y === x)); $('sbDW').hidden = cyc !== 'd'; });
+  b.querySelectorAll('[data-dq]').forEach(x => x.onclick = () => { $('sbDays').value = x.dataset.dq; });
   $('sbSave').onclick = () => {
     const name = $('sbN').value.trim(); if(!name) return toast('اكتب الاسم');
     const day = $('sbD').value.trim(); if(day && !(+day >= 1 && +day <= 31)) return toast('يوم الخصم من 1 إلى 31');
-    const row = { name, kind, amount: $('sbA').value.trim(), cycle: cyc, day, match: $('sbM').value.trim(), note: $('sbT').value.trim(), active: isNew || $('sbOn').checked ? 'TRUE' : 'FALSE', source: s.source || 'manual' };
+    let cycle = cyc;
+    if(cyc === 'd'){ const n = Math.round(num($('sbDays').value)); if(!(n >= 1 && n <= 400)) return toast('اكتب عدد الأيام (1–400)'); cycle = 'd' + n; }
+    const row = { name, kind, amount: $('sbA').value.trim(), cycle, day, match: $('sbM').value.trim(), note: $('sbT').value.trim(), active: isNew || $('sbOn').checked ? 'TRUE' : 'FALSE', source: s.source || 'manual' };
     if(s.id) row.id = s.id;
     closeSheet(); save('subs', row, ['subs'], isNew ? '✅ انضاف ' + name : '✅ انحفظ');
   };
@@ -4283,9 +4292,24 @@ function pltSettingsHTML(){
   return '<section class="card"><h2>🚗 مراقب اللوحات</h2>' +
     '<div class="kvl"><span>آخر استلام · المميزة</span><b>' + esc(st.mazad || '—') + '</b></div>' +
     '<div class="kvl"><span>آخر استلام · الأفراد</span><b>' + esc(st.mvp || '—') + '</b></div>' +
+    '<div class="kvl"><span>آخر إيميل</span><b>' + esc(st.mail || '—') + '</b></div>' +
+    (st.pending ? '<div class="kvl"><span>تنبيهات ما وصلت</span><b style="color:var(--bad,#D94060)">' + st.pending + '</b></div>' : '') +
+    (st.mailErr ? '<div class="phelp" style="color:var(--bad,#D94060)">⚠️ آخر خطأ إيميل: ' + esc(st.mailErr) + '<br>الحل: افتح Apps Script ← اختر الدالة <code>pwTestMail</code> ← تشغيل، ووافق على صلاحية الإيميل مرة وحدة.</div>' : '') +
+    '<button class="btn ghost" id="pltMail" style="margin:6px 0 10px">✉️ إرسال إيميل تجربة</button>' +
     '<div class="phelp">البيانات في Bs-Dftr (تبويبات «مراقبة / سجل / متابعة اللوحات»)، واختصار «Bs-Plate_Watch» يرسل لرابط دفتر برمزه الخاص <code>PLATES_TOKEN</code> من تبويب الإعدادات في الشيت. الرمز هذا يرسل ملفات أبشر بس وما يفتح شي ثاني في دفتر.</div></section>';
 }
-function pltSettingsBind(){}
+function pltSettingsBind(){
+  const b = $('pltMail'); if (!b) return;
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = '⏳ يرسل…';
+    try {
+      const r = await papi('plates_mail_test');
+      if (r && r.ok) { toast('✉️ انرسل ' + r.sent + ' — شف بريدك'); if (S.plates && S.plates.status) { S.plates.status.mailErr = ''; S.plates.status.pending = 0; S.plates.status.mail = 'الحين ✓ تجربة'; } }
+      else toast('⚠️ ' + ((r && r.message) || 'ما انرسل'));
+    } catch (e) { toast('⚠️ ' + (e.message || e)); }
+    b.disabled = false; b.textContent = '✉️ إرسال إيميل تجربة';
+  };
+}
 
 /* ---------- بيانات المعاينة ---------- */
 function PDemo(a, p){
@@ -4313,6 +4337,7 @@ function PDemo(a, p){
       status: { last: at(td, '07:35') }, at: at(td, nowHM())
     };
   })());
+  if(a === 'plates_mail_test') return { ok: true, sent: 3 };
   if(a === 'plates_data') return { ok: true, watch: D.watch, track: D.track, status: D.status, at: D.at };
   if(a === 'watch_toggle'){ const w = D.watch.find(x => x.row === p.row); if(w) w.active = p.active; return { ok: true, watch: D.watch }; }
   if(a === 'watch_delete'){ D.watch = D.watch.filter(x => x.row !== p.row); return { ok: true, watch: D.watch }; }
