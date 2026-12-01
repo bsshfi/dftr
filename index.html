@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دفتر">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#F6F5FC">
+<meta name="theme-color" content="#F2F4F8">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1207,6 +1207,283 @@ html.ds-glass .card.whero h2::before{display:none}
 .lmr button{border:1px solid var(--edge);background:#fff;border-radius:10px;width:34px;height:40px;font-size:13px;color:var(--sub);cursor:pointer}
 .lmr button:disabled{opacity:.3}
 .lmr button.del{color:#D64545}
+/* ===== كتاب اليوم ===== */
+.bq{position:relative;overflow:hidden;padding:16px 18px 14px!important}
+.bq::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#B07A2A,#E3B55B)}
+.bq.bq-b::before{background:linear-gradient(90deg,#2E6B5E,#5FA893)}
+.bq-h{display:flex;align-items:center;gap:10px}
+.bq-h>div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.bq-h b{font-size:14px}.bq-h small{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:#FBF1DE;flex:none}
+.bq-b .bq-ic{background:#E4F2EE}
+.bq-st{width:36px;height:36px;border-radius:12px;font-size:20px;color:#C9A24A;background:transparent;border:1px solid var(--line,#E6E3F2);flex:none;line-height:1}
+.bq-st.on{background:#FFF6DC;border-color:#F0D58A;color:#D99A0B}
+.bq-st.sm{width:30px;height:30px;font-size:16px;border-radius:10px}
+.bq-q{margin:14px 0 6px;padding:0 4px;font-size:17px;line-height:1.95;font-weight:500;color:var(--fg,#1d1a33);position:relative}
+.bq-s{font-size:12px;color:var(--sub);padding:0 4px}
+.bq-f{display:flex;align-items:center;gap:8px;margin-top:12px}
+.bq-rd{flex:1;height:40px;border-radius:13px;background:linear-gradient(180deg,#2F2A55,#1D1A33);color:#fff;font-weight:700;font-size:14px}
+.bq-ok{flex:1;font-size:13px;color:#12897C;font-weight:700}
+.bq-nx{height:36px;padding:0 12px;border-radius:12px;background:#F2F0FA;color:var(--fg,#1d1a33);font-size:13px;font-weight:600}
+.bq-lib{height:36px;padding:0 12px;border-radius:12px;background:transparent;border:1px solid var(--line,#E6E3F2);color:var(--sub);font-size:12.5px;white-space:nowrap}
+.bq.done .bq-q{color:#5B5876}
+.bq-prog{height:6px;border-radius:6px;background:#EEECF6;overflow:hidden}.bq-prog i{display:block;height:100%;background:linear-gradient(90deg,#B07A2A,#5FA893);border-radius:6px}
+.bq-li{border:1px solid var(--line,#E6E3F2);border-radius:16px;padding:12px 14px;margin-bottom:8px;border-inline-start:4px solid #C9A24A}
+.bq-li.bq-b{border-inline-start-color:#3F8F7A}
+.bq-li p{margin:0 0 8px;font-size:15px;line-height:1.85}
+.bq-li>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.bq-li small{color:var(--sub);font-size:11.5px}
+
+/* ================= دفتر — «غرفة المراقبة» (NOC) · فاتح =================
+   أسطح بيضاء صلبة بحد رفيع (بدون زجاج وبدون blur = تمرير أسرع)، خلفية رمادية مزرقة هادية،
+   ولكل صفحة «شاشة» كحلية وحدة للرقم الأهم، ونقاط حالة ملونة مثل لوحات المراقبة. */
+html.ds-noc{
+  --n-bg:#F2F4F8; --n-panel:#FFFFFF; --n-panel2:#F7F8FB; --n-line:#E3E7EF; --n-line2:#EEF1F6;
+  --n-ink:#0E1630; --n-sub:#566078; --n-faint:#8E98AE;
+  --n-screen:#0D1733; --n-screen2:#16244B; --n-glow:#7C6CFF;
+  --n-ok:#16A36A; --n-warn:#E8930C; --n-bad:#E5484D; --n-info:#2F6FEB;
+  --n-acc:#5B3DF5; --n-acc2:#7A5CFF; --n-org:#F26B1D;
+  --c-exp:#F26B1D; --c-exp2:#FF8A45; --c-inv:#0FA37F; --c-inv2:#2CC39C; --c-wat:#2F6FEB; --c-wat2:#5B8EF2; --c-pr:#D99A0B; --c-pr2:#F0B93A;
+  --c-sub:#D23F86; --c-bud:#D99A0B; --c-free:#0FA37F; --c-ink:#0E1630; --c-plt:#5B3DF5;
+  --bg:var(--n-bg); --card:var(--n-panel); --card2:var(--n-panel2); --solid:#FFFFFF; --edge:var(--n-line);
+  --ink:var(--n-ink); --sub:var(--n-sub); --faint:var(--n-faint); --line:var(--n-line2); --bar:#E6EAF2;
+  --accent:var(--n-acc); --accent2:var(--n-acc2); --accentbg:rgba(91,61,245,.08);
+  --hdr:var(--n-ink); --hdrs:var(--n-sub); --btnbg:#FFFFFF; --btnline:var(--n-line);
+  --gsh:rgba(14,22,48,.06); --shadow:0 1px 2px rgba(14,22,48,.04);
+  --up:#D6403A; --upbg:rgba(214,64,58,.09); --down:#12935F; --downbg:rgba(18,147,95,.1);
+  background:var(--n-bg);
+}
+html.ds-noc body{background:var(--n-bg)}
+html.ds-noc body[data-view]{--accent:var(--n-acc);--accent2:var(--n-acc2);--accentbg:rgba(91,61,245,.08)}
+html.ds-noc body::before,html.ds-noc .bg3,html.ds-noc .sbar{display:none!important}
+html.ds-noc *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ---------- الرأس + شريط الحالة ---------- */
+html.ds-noc .top{color:var(--n-ink);padding-top:8px}
+html.ds-noc .top .logo{border-radius:12px;box-shadow:none;width:42px;height:42px}
+html.ds-noc .ttl h1{color:var(--n-ink);text-shadow:none;font-size:22px;letter-spacing:-.2px}
+html.ds-noc #greet{color:var(--n-sub)}
+html.ds-noc .iconbtn{background:var(--n-panel)!important;border:1px solid var(--n-line)!important;color:var(--n-ink);box-shadow:none!important;border-radius:13px;width:40px;height:40px}
+html.ds-noc .iconbtn svg{stroke:var(--n-ink)}
+html.ds-noc .dline{color:var(--n-sub);border-bottom:0;font-size:12.5px;margin:4px 2px 0}
+html.ds-noc .dline::after{display:none}
+html.ds-noc #fresh{display:none!important}
+.nstat{display:flex;align-items:center;gap:6px;margin:10px 0 12px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.nstat::-webkit-scrollbar{display:none}
+.nstat>*{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:9px;background:var(--n-panel);border:1px solid var(--n-line);font-size:12px;color:var(--n-sub);white-space:nowrap;font-weight:500}
+.nstat b{color:var(--n-ink);font-weight:700}
+.nstat button{font:inherit}
+.nstat .ld{width:7px;height:7px;border-radius:50%;background:var(--n-ok);box-shadow:0 0 0 3px rgba(22,163,106,.16)}
+.nstat .ld.warn{background:var(--n-warn);box-shadow:0 0 0 3px rgba(232,147,12,.18)}
+.nstat .ld.bad{background:var(--n-bad);box-shadow:0 0 0 3px rgba(229,72,77,.16)}
+.nstat .ld.busy{background:var(--n-info);animation:npulse 1s infinite}
+.nstat .hot{background:#FFF4EC;border-color:#FAD3B8;color:#B4500F}.nstat .hot b{color:#B4500F}
+@keyframes npulse{50%{opacity:.35}}
+
+/* ---------- الأسطح ---------- */
+html.ds-noc .card,html.ds-noc .kpi,html.ds-noc .tile,html.ds-noc .ibx,html.ds-noc .kp,html.ds-noc .qc{background:var(--n-panel)!important;border:1px solid var(--n-line)!important;box-shadow:var(--shadow)!important;border-radius:16px!important}
+html.ds-noc .card{padding:16px}
+html.ds-noc .card h2{font-size:14px;font-weight:700;color:var(--n-ink);letter-spacing:0}
+html.ds-noc .card h2::before{display:none}
+html.ds-noc .kpi .l,html.ds-noc .kpi .k{color:var(--n-sub);font-size:12px}
+html.ds-noc .kpi .v{color:var(--n-ink)}
+html.ds-noc .item,html.ds-noc .tx,html.ds-noc .row2{border-color:var(--n-line2)}
+html.ds-noc .empty,html.ds-noc .hint{color:var(--n-faint)}
+html.ds-noc .badge{border-radius:7px}
+
+/* ---------- «الشاشة»: البطاقة الرئيسية بكل صفحة ---------- */
+html.ds-noc .hero,html.ds-noc .card.whero,html.ds-noc .subhero,html.ds-noc .hx-today{
+  background:radial-gradient(120% 90% at 100% 0%,rgba(124,108,255,.30),transparent 60%),linear-gradient(160deg,var(--n-screen2),var(--n-screen))!important;
+  color:#fff!important;border:1px solid #1E2D5C!important;border-radius:18px!important;box-shadow:0 14px 30px -18px rgba(13,23,51,.55)!important;position:relative;overflow:hidden}
+html.ds-noc .hero::before,html.ds-noc .card.whero::before,html.ds-noc .subhero::before,html.ds-noc .hx-today::before{content:"";display:block!important;position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--n-acc),var(--n-org));opacity:1;border-radius:0;transform:none;width:auto}
+html.ds-noc .hero::after,html.ds-noc .subhero::after{display:none!important}
+html.ds-noc body[data-view="inv"] .hero::before{background:linear-gradient(90deg,#0FA37F,#7BE0C3)}
+html.ds-noc body[data-view="nwc"] .whero::before{background:linear-gradient(90deg,#2F6FEB,#7FB2FF)}
+html.ds-noc body[data-view="pr"] .hero::before{background:linear-gradient(90deg,#D99A0B,#F5CF6B)}
+html.ds-noc .hero .badge,html.ds-noc .whero .badge{background:rgba(255,255,255,.12)!important;color:#fff!important}
+html.ds-noc .today>div{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.08)!important}
+
+/* ---------- أزرار وتبويبات ---------- */
+html.ds-noc .btn{background:var(--n-ink);color:#fff;border-radius:12px;box-shadow:none}
+html.ds-noc .btn.ghost{background:var(--n-panel);color:var(--n-ink);border:1px solid var(--n-line)}
+html.ds-noc .chip{background:var(--n-panel);border:1px solid var(--n-line);color:var(--n-sub);border-radius:9px}
+html.ds-noc .chip.on{background:var(--n-ink);border-color:var(--n-ink);color:#fff}
+html.ds-noc .subnav{gap:4px;background:var(--n-panel);border:1px solid var(--n-line);border-radius:13px;padding:4px;margin:4px 0 12px}
+html.ds-noc .subnav button{background:transparent!important;border:0!important;color:var(--n-sub)!important;border-radius:9px;padding:7px 13px;font-size:13.5px;box-shadow:none!important}
+html.ds-noc .subnav button.on{background:var(--n-ink)!important;color:#fff!important}
+html.ds-noc .seg{background:var(--n-panel2);border:1px solid var(--n-line);border-radius:11px}
+html.ds-noc .seg button.on{background:var(--n-ink);color:#fff;box-shadow:none}
+html.ds-noc .mrow .mnav,html.ds-noc #month{background:var(--n-panel)!important;border:1px solid var(--n-line)!important;color:var(--n-ink)!important;border-radius:11px}
+html.ds-noc .search input,html.ds-noc input,html.ds-noc select,html.ds-noc textarea{border-color:var(--n-line)}
+html.ds-noc .search input{background:var(--n-panel)!important;border:1px solid var(--n-line)!important;box-shadow:none!important;border-radius:12px}
+
+/* ---------- الشريط السفلي (مقاسات الهوية الموحّدة) ---------- */
+html.ds-noc #tabbar{background:rgba(255,255,255,.97)!important;border:1px solid var(--n-line)!important;box-shadow:0 10px 30px -12px rgba(14,22,48,.18)!important;border-radius:26px;height:68px;padding:6px;bottom:max(14px,calc(env(safe-area-inset-bottom) - 14px));left:14px;right:14px;max-width:452px}
+html.ds-noc #tabbar button{border-radius:20px;color:var(--n-faint);height:54px;justify-content:center;padding:0}
+html.ds-noc #tabbar button.on{background:var(--n-ink)!important;color:#fff!important;box-shadow:0 6px 14px -6px rgba(14,22,48,.5)!important}
+html.ds-noc #tabbar .tl{font-size:11px;font-weight:500}html.ds-noc #tabbar button.on .tl{font-weight:700}
+html.ds-noc #tabbar .dot{background:var(--n-org);border-color:#fff}
+html.ds-noc #fab{background:linear-gradient(180deg,#FF8A45,var(--n-org))!important;border:0!important;box-shadow:0 10px 22px -8px rgba(242,107,29,.6)!important;width:56px;height:56px;border-radius:18px;bottom:calc(max(14px,calc(env(safe-area-inset-bottom) - 14px)) + 78px)}
+
+/* ---------- النوافذ والرسائل ---------- */
+html.ds-noc #sheet .pn{background:#fff!important;border:0!important;border-radius:22px 22px 0 0}
+html.ds-noc #sheet .bk{background:rgba(9,14,32,.42)}
+html.ds-noc #toast{background:var(--n-ink)!important}
+html.ds-noc .demo{background:#FFF8E8!important;border:1px solid #F3DFAE!important;color:#8A5A00;border-radius:11px}
+html.ds-noc .foot{color:var(--n-faint)}
+
+/* ---------- الرئيسية: لوحة المراقبة ---------- */
+.nd{display:grid;grid-template-columns:1fr;gap:12px}
+.nd>*{margin:0!important;min-width:0}
+.np{background:var(--n-panel);border:1px solid var(--n-line);border-radius:16px;padding:14px 15px;box-shadow:0 1px 2px rgba(14,22,48,.04);min-width:0}
+.np-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.np-h h3{margin:0;font-size:12.5px;font-weight:700;color:var(--n-sub);display:flex;align-items:center;gap:7px;letter-spacing:.1px}
+.np-h h3 i{width:6px;height:6px;border-radius:2px;background:var(--pc,var(--n-acc));display:inline-block}
+.np-h .m{font-size:12px;color:var(--n-faint)}
+.np-h button.m{background:none;border:0;padding:0;color:var(--n-acc);font-weight:600}
+[data-go]{cursor:pointer}
+
+/* الشاشة الرئيسية */
+.nscr{background:radial-gradient(120% 100% at 100% 0%,rgba(124,108,255,.32),transparent 55%),linear-gradient(160deg,#16244B,#0D1733);color:#fff;border-radius:18px;padding:16px;position:relative;overflow:hidden;border:1px solid #1E2D5C}
+.nscr::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--n-acc),var(--n-org))}
+.nscr .k{font-size:12.5px;color:rgba(255,255,255,.68)}
+.nscr .v{display:flex;align-items:baseline;gap:6px;margin:2px 0 2px}
+.nscr .v b{font:700 40px/1.1 var(--nf);letter-spacing:-1px}
+.nscr .v small{font-size:14px;color:rgba(255,255,255,.7)}
+.nscr .n{font-size:12.5px;color:rgba(255,255,255,.72)}.nscr .n b{color:#fff}
+.nscr-top{display:flex;gap:14px;align-items:center}
+.nscr-top>div:first-child{flex:1;min-width:0}
+.nscr .ring{position:relative;flex:none}
+.nscr .ring .rc{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.nscr .ring .rc b{font:700 19px var(--nf)}.nscr .ring .rc small{display:block;font-size:10px;color:rgba(255,255,255,.65)}
+.nscr-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.nscr-row>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
+.nscr-row span{display:block;font-size:11px;color:rgba(255,255,255,.6)}
+.nscr-row b{font:700 16px var(--nf)}
+.nspark{display:block;width:100%;height:46px;margin-top:10px}
+
+/* مؤشرات KPI */
+.nk{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.nk>button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--n-panel);border:1px solid var(--n-line);border-radius:14px;padding:11px 12px;min-width:0;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.nk>button::after{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--kc)}
+.nk .kl{font-size:11.5px;color:var(--n-sub);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nk .kv{font:700 20px/1.25 var(--nf);color:var(--n-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nk .kv small{font:500 11px var(--ui);color:var(--n-faint);margin-inline-start:3px}
+.nk .ks{font-size:11px;color:var(--n-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nk .ks.up{color:var(--up)}.nk .ks.dn{color:var(--down)}
+.nk .kbar{height:4px;border-radius:4px;background:#EDF0F6;margin-top:6px;overflow:hidden}.nk .kbar i{display:block;height:100%;border-radius:4px;background:var(--kc)}
+
+/* التنبيهات */
+.nal{display:flex;flex-direction:column}
+.nal>button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--n-line2)}
+.nal>button:first-child{border-top:0;padding-top:2px}
+.nal .sv{width:8px;height:8px;border-radius:50%;flex:none;background:var(--sc,var(--n-info))}
+.nal .t{flex:1;min-width:0;font-size:13.5px;color:var(--n-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nal .t small{display:block;font-size:11.5px;color:var(--n-faint)}
+.nal .r{font:600 12.5px var(--nf);color:var(--n-sub);white-space:nowrap}
+.nal .tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--n-panel2);border:1px solid var(--n-line);color:var(--n-sub);flex:none}
+.nempty{font-size:13px;color:var(--n-faint);padding:6px 0}
+
+/* رسم الشهر */
+.nch .cumw{margin:4px -4px 0}
+.nch .hc-lg{margin-top:6px}
+.ncat{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ncat>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:12.5px}
+.ncat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--n-ink)}
+.ncat b{font:600 12.5px var(--nf);color:var(--n-sub)}
+.ncat i{grid-column:1/-1;height:6px;border-radius:6px;background:#EDF0F6;overflow:hidden}.ncat i em{display:block;height:100%;border-radius:6px}
+
+/* الأقسام */
+.nsec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nsec>button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--n-panel2);border:1px solid var(--n-line);border-radius:13px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.nsec svg{width:22px;height:22px;stroke:var(--sc);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nsec span{font-size:12px;color:var(--n-ink);font-weight:600}
+.nsec small{font:600 11px var(--nf);color:var(--n-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* كتاب اليوم داخل اللوحة */
+.nd .bq{border-radius:16px!important}
+
+/* الكمبيوتر: شبكة 12 عمود */
+@media (min-width:900px){
+  html.ds-noc body[data-view="home"]{max-width:1240px}
+  html.ds-noc body{max-width:820px}
+  .nd{grid-template-columns:repeat(12,1fr);gap:14px}
+  .nd .c12{grid-column:span 12}.nd .c8{grid-column:span 8}.nd .c6{grid-column:span 6}.nd .c4{grid-column:span 4}
+  .nk{grid-template-columns:repeat(3,1fr)}
+  .nk.k6{grid-template-columns:repeat(6,1fr)}
+  .nsec{grid-template-columns:repeat(6,1fr)}
+}
+@media (min-width:600px) and (max-width:899px){ .nk{grid-template-columns:repeat(3,1fr)} .nsec{grid-template-columns:repeat(6,1fr)} }
+
+/* حماية الخصوصية في مبدّل التطبيقات */
+body.shield #app,body.shield #sheet,body.shield .nstat{filter:blur(18px);pointer-events:none}
+
+/* ---------- شاشة الدخول والقفل ---------- */
+html.ds-noc #auth{background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
+.lk{min-height:calc(100vh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px 0 30px}
+.lk .lg{width:72px;height:72px;border-radius:20px;box-shadow:0 12px 26px -12px rgba(14,22,48,.45)}
+.lk h3{margin:12px 0 0;font-size:22px;color:var(--n-ink)}
+.lk p{margin:0;color:var(--n-sub);font-size:14px;text-align:center}
+.lk .dev{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--n-faint);background:var(--n-panel);border:1px solid var(--n-line);border-radius:9px;padding:4px 10px;margin-top:6px}
+.lk .dots{display:flex;gap:14px;margin:22px 0 6px}
+.lk .dots i{width:14px;height:14px;border-radius:50%;border:2px solid #C5CCDA;transition:all .15s}
+.lk .dots i.f{background:var(--n-ink);border-color:var(--n-ink);transform:scale(1.05)}
+.lk .dots.shake{animation:shake .4s}
+.lk .msg{min-height:20px;color:var(--n-bad);font-size:13px;text-align:center}
+.lk .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;margin-top:8px}
+.lk .pad button{height:76px;border-radius:50%;border:1px solid var(--n-line);background:var(--n-panel);font:600 28px var(--nf);color:var(--n-ink);box-shadow:0 1px 2px rgba(14,22,48,.05)}
+.lk .pad button:active{background:#E9ECF4;transform:scale(.96)}
+.lk .pad .gk{border:0;background:transparent;box-shadow:none;font:600 14px var(--ui);color:var(--n-sub)}
+.lk .form{width:100%;max-width:360px;margin-top:16px}
+.lk .sec{display:flex;gap:6px;align-items:center;justify-content:center;font-size:11.5px;color:var(--n-faint);margin-top:16px}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* ---------- الأمان في الإعدادات ---------- */
+.dvl{display:flex;flex-direction:column;gap:8px}
+.dv{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--n-line);border-radius:13px;background:var(--n-panel2)}
+.dv .di{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#fff;border:1px solid var(--n-line);font-size:17px;flex:none}
+.dv>div{flex:1;min-width:0}
+.dv b{display:block;font-size:13.5px}.dv small{display:block;font-size:11.5px;color:var(--n-faint)}
+.dv .me{font-size:10.5px;background:#E7F7EF;color:#0F7A4F;border-radius:6px;padding:2px 7px;margin-inline-start:6px;font-weight:700}
+.dv button{border:1px solid #F3C7C9;background:#FFF5F5;color:#C2363B;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600}
+.slog{max-height:260px;overflow:auto;border:1px solid var(--n-line);border-radius:12px}
+.slog div{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 11px;border-top:1px solid var(--n-line2);font-size:12.5px}
+.slog div:first-child{border-top:0}
+.slog span{font:500 11.5px var(--nf);color:var(--n-faint);direction:ltr}
+.slog b{font-weight:600}.slog small{grid-column:2;color:var(--n-faint);font-size:11.5px}
+.slog .bad b{color:var(--n-bad)}
+
+/* ---------- منقول من الطبقة السابقة (سلوك لازم) ---------- */
+html.ds-noc .kp.hot{position:relative;overflow:hidden;background:linear-gradient(135deg,#E86E0E,#FF8A2A)!important;border-color:transparent!important;color:#fff}
+html.ds-noc #tabbar button.on svg{stroke:#fff}
+html.ds-noc #fab svg{stroke:#fff!important}
+html.ds-noc #toast{display:flex;align-items:center;gap:8px;max-width:min(88vw,400px);width:max-content;padding:7px 7px 7px 14px;border-radius:12px;
+  background:var(--n-ink)!important;color:#fff;font-size:13px;font-weight:600;line-height:1.3;box-shadow:0 10px 26px -10px rgba(14,22,48,.55)}
+html.ds-noc #toast:not(.act){padding-inline-start:14px;padding-inline-end:14px}
+html.ds-noc #toast>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ds-noc #toast button{flex:none;border:0;background:#fff;color:var(--n-acc);border-radius:8px;padding:5px 11px;font-size:12px;font-weight:800;white-space:nowrap}
+html.ds-noc .ym{box-shadow:none;border-radius:14px}
+html.ds-noc .ym.cur{box-shadow:inset 0 0 0 2px var(--n-acc)}
+html.ds-noc .kindcard{box-shadow:inset 4px 0 0 var(--kc)!important}
+
+/* ---------- الشريط السفلي: كل الأسماء ظاهرة (معيار الهوية) ---------- */
+html.ds-noc #tabbar{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:calc(100% - 28px)!important;max-width:452px!important;display:none;justify-content:stretch;gap:2px;top:auto!important;flex-direction:row!important}
+html.ds-noc #tabbar button,html.ds-noc #tabbar button.on{flex:1 1 0!important;min-width:0!important;width:auto!important;height:54px!important;padding:0!important;flex-direction:column!important;gap:3px!important;justify-content:center!important;color:var(--n-faint)}
+html.ds-noc #tabbar button svg{width:22px!important;height:22px!important;stroke:currentColor!important;stroke-width:1.9!important}
+html.ds-noc #tabbar button .tl,html.ds-noc #tabbar button.on .tl{display:block!important;font-size:11px!important;white-space:nowrap}
+html.ds-noc #tabbar button.on{color:#fff!important}
+html.ds-noc #tabbar button .dot{top:6px!important;right:auto!important;left:calc(50% + 6px)!important;border-color:#fff!important;background:var(--n-org)!important}
+/* الكمبيوتر: شريط جانبي ثابت */
+@media (min-width:1024px){
+  html.ds-noc body{padding-inline-start:112px!important}
+  html.ds-noc #tabbar{top:50%!important;bottom:auto!important;right:20px!important;left:auto!important;transform:translateY(-50%)!important;width:84px!important;height:auto!important;flex-direction:column!important;padding:8px!important;border-radius:22px!important;gap:4px}
+  html.ds-noc #tabbar button,html.ds-noc #tabbar button.on{flex:none!important;width:68px!important;height:62px!important;border-radius:16px!important}
+  html.ds-noc #fab{left:auto!important;right:34px!important;bottom:24px!important}
+}
+.lk .pad button{width:76px;padding:0;display:grid;place-items:center}
+#secCard .btns .btn{font-size:13px;padding:11px 6px;white-space:nowrap;margin:0;min-height:0}
+body.locked .top .iconbtn,body.locked #dline,body.locked .demo{display:none!important}
+body.locked .lk{min-height:auto;padding-top:24px}
+body.locked .top{display:none!important}body.locked .lk{padding-top:56px}
 
 </style>
 </head>
@@ -1228,6 +1505,7 @@ html.ds-glass .card.whero h2::before{display:none}
   <button id="gear" class="iconbtn" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <div id="dline" class="dline"></div>
+<div id="nstat" class="nstat" aria-label="حالة النظام"></div>
 
 <div id="demoBar" class="demo" hidden>معاينة ببيانات تجريبية — التعديلات هنا ما تنحفظ</div>
 <div id="fresh" class="fresh" style="display:none"></div>
@@ -1248,7 +1526,7 @@ html.ds-glass .card.whero h2::before{display:none}
 <script src="config.js"></script>
 <script>
 'use strict';
-const VERSION = 'V1.12.3';
+const VERSION = 'V2.0.0';
 const APP_NAME = 'دفتر | DFTR';
 const API_URL = String(window.DFTR_API_URL || '').trim();
 const LS = {
@@ -1266,7 +1544,7 @@ const DEMO = !/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL) || /[?&#
 
 /* ---------- الحالة ---------- */
 const S = {
-  data: { tx:[], merchants:[], categories:[], transfers:[], trules:[], rules:[], prices:[], products:[], stores:[], receipts:[], sukuk:[], ops:[], dues:[], zakat:[], wmeter:[], wbills:[], items:[], tasks:[], subs:[] },
+  data: { tx:[], merchants:[], categories:[], transfers:[], trules:[], rules:[], prices:[], products:[], stores:[], receipts:[], sukuk:[], ops:[], dues:[], zakat:[], wmeter:[], wbills:[], items:[], tasks:[], subs:[], book:[] },
   settings: {}, purposes: [], ai: false, at: '',
   view: 'home', sub: { exp:'sum', pr:'search', inv:'sum', nwc:'now' }, sel: null,
   period: '', q: '', pq: '', loading: false
@@ -1351,7 +1629,7 @@ function bg(action, payload, local, msg, after){
     } else { BGF = true; toast('⚠️ ما انحفظ: ' + errText(r)); }
     if(!S.pend){
       const p = BGP; BGP = {};
-      if(BGF){ BGF = false; loadCache(); applyParts(p); render(); sync(true); }
+      if(BGF){ BGF = false; loadCache(); applyParts(p); render(); sync(true, true); }
       else { applyParts(p); setFresh('ok'); render(); }
     }
     return r;
@@ -1382,23 +1660,27 @@ function applyParts(part){
 }
 function saveCache(){
   if(DEMO) return;
-  try { localStorage.setItem('dftr:cache', JSON.stringify({ data: S.data, settings: S.settings, purposes: S.purposes, ai: S.ai, at: S.at })); } catch(e){}
+  try { localStorage.setItem('dftr:cache', JSON.stringify({ data: S.data, settings: S.settings, purposes: S.purposes, ai: S.ai, at: S.at, ver: S.ver, fullAt: S.fullAt })); } catch(e){}
 }
 function loadCache(){
-  try { const c = JSON.parse(LS.get('dftr:cache') || 'null'); if(c && c.data){ Object.assign(S.data, c.data); S.settings = c.settings || {}; S.purposes = c.purposes || []; S.ai = !!c.ai; S.at = c.at || ''; return true; } } catch(e){}
+  try { const c = JSON.parse(LS.get('dftr:cache') || 'null'); if(c && c.data){ Object.assign(S.data, c.data); S.settings = c.settings || {}; S.purposes = c.purposes || []; S.ai = !!c.ai; S.at = c.at || ''; S.ver = c.ver || ''; S.fullAt = c.fullAt || 0; return true; } } catch(e){}
   return false;
 }
 
-async function sync(silent){
+/* المزامنة: نرسل رقم نسخة البيانات اللي عندنا — لو ما تغيّر شي بالسكربت يرد فوراً بدون بيانات.
+   زر التحديث (force) وكل 6 ساعات: مزامنة كاملة */
+async function sync(silent, force){
   if(S.loading) return;
   if(S.pend){ await BGQ; if(S.pend) return; }
   S.loading = true; setFresh('loading');
   $('refresh').classList.add('spin');
-  const r = await api('sync', {});
+  const full = force || !S.ver || !S.fullAt || Date.now() - S.fullAt > 6 * 3600000;
+  const r = await api('sync', full ? {} : { ver: S.ver });
   S.loading = false; $('refresh').classList.remove('spin');
+  if(r && r.ok && r.same){ S.at = r.at || S.at; saveCache(); setFresh('ok'); if(S.view === 'set') render(); loadPlates(true); return; }
   if(r && r.ok){
     Object.keys(r.data).forEach(k => { S.data[k] = unpack(r.data[k]); });
-    S.settings = r.settings || {}; S.purposes = r.purposes || []; S.ai = !!r.ai; S.at = r.at || '';
+    S.settings = r.settings || {}; S.purposes = r.purposes || []; S.ai = !!r.ai; S.at = r.at || ''; S.ver = r.ver || ''; S.fullAt = Date.now();
     saveCache(); setFresh('ok'); render();
     loadPlates(true);
     setTimeout(subsAuto, 300);
@@ -1408,7 +1690,27 @@ async function sync(silent){
   }
 }
 
+/* شريط الحالة (مثل لوحات المراقبة): الاتصال + الحفظ + اللي يحتاجك */
+function drawStatus(st){
+  const el = $('nstat'); if(!el) return;
+  if(st) S._fst = st; st = S._fst || 'ok';
+  if((!S.at && !DEMO) || $('app').style.display === 'none'){ el.innerHTML = ''; return; }
+  const pend = S.pend || 0, tm = esc((S.at || '').slice(11, 16));
+  const net = st === 'loading' ? '<span><i class="ld busy"></i>يحدّث…</span>' : st === 'saving' || pend ? '<span><i class="ld busy"></i>يحفظ' + (pend > 1 ? ' <b class="num">' + pend + '</b>' : '') + '…</span>'
+    : st === 'old' ? '<span><i class="ld warn"></i>غير متصل · آخر تحديث <b class="num">' + tm + '</b></span>' : '<span><i class="ld"></i>متصل · <b class="num">' + tm + '</b></span>';
+  const P = [net];
+  try {
+    const ib = inboxItems().length; if(ib) P.push('<button class="hot" data-sgo="inbox">⚡ <b class="num">' + ib + '</b> تحتاج قرارك</button>');
+    const bq = typeof bookToday === 'function' ? bookToday() : null; if(bq && !bookRead(bq)) P.push('<button data-sgo="home">📖 كتاب اليوم</button>');
+    const wb = S.data.wbills.filter(b => b.status === 'صدرت').length; if(wb) P.push('<button data-sgo="nwc">💧 فاتورة صدرت</button>');
+    if(S.plates){ const n = pLive().length; if(n) P.push('<button data-sgo="plt">🚗 <b class="num">' + n + '</b> لوحة جارية</button>'); }
+    if(prefs.lock) P.push('<span>🔒 القفل مفعّل</span>');
+  } catch(e){}
+  el.innerHTML = P.join('');
+  el.querySelectorAll('[data-sgo]').forEach(b => b.onclick = () => { const g = b.dataset.sgo; if(g === 'home'){ go('home'); setTimeout(() => { const c = $('bkCard'); if(c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); } else go(g); });
+}
 function setFresh(st){
+  drawStatus(st);
   const f = $('fresh');
   if(!S.at && st !== 'loading' && st !== 'saving'){ f.style.display = 'none'; return; }
   f.style.display = 'flex';
@@ -1511,7 +1813,7 @@ function donut(parts, size){
 /* =========================================================
    الهيكل: المظهر، الدخول، التنقل
    ========================================================= */
-function applyTheme(){ document.documentElement.classList.add('ds-glass'); }
+function applyTheme(){ document.documentElement.classList.remove('ds-glass'); document.documentElement.classList.add('ds-noc'); }
 
 const TAB_C = { home: '#F1F2F5', exp: '#FF8A45', pr: '#9B82FF', inv: '#2FC48A', nwc: '#4FA3FF', cal: '#F0508A' };
 document.title = APP_NAME;
@@ -1557,6 +1859,7 @@ function render(){
   $('greet').textContent = (h < 12 ? 'صباح الخير' : 'مساء الخير') + ' يا باسل';
   $('dline').innerHTML = dateLine();
   $('ttl').textContent = { home:APP_NAME, exp:'مصاريفي', pr:'الأسعار', inv:'استثماراتي', nwc:'المياه', plt:'اللوحات', set:'الإعدادات', inbox:'يحتاج إجراء', cal:'التقويم' }[S.view] || 'دفتر';
+  drawStatus();
   if(S.sel && S.view !== 'exp') S.sel = null;
   if(S.trSel && (S.view !== 'exp' || S.sub.exp !== 'rev')) S.trSel = null;
   selBar();
@@ -1564,7 +1867,7 @@ function render(){
 
 let state_private = prefs.privacy;
 $('eye').onclick = () => { state_private = !state_private; document.body.classList.toggle('private', state_private); };
-$('refresh').onclick = () => sync();
+$('refresh').onclick = () => sync(false, true);
 $('gear').onclick = () => go('set');
 $('srch').onclick = () => searchSheet();
 $('fab').onclick = () => fabAction();
@@ -1606,55 +1909,100 @@ function dateLine(){
 }
 
 /* ---------- الدخول ---------- */
+/* ---------- الدخول ---------- */
+/* اسم الجهاز يظهر في «أجهزتي» وسجل الأمان */
+function devName(){
+  const u = navigator.userAgent || '', os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac OS X/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : 'جهاز';
+  const br = /EdgA?\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'متصفح';
+  const app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'التطبيق' : br;
+  return os + ' · ' + app;
+}
+/* فتح سريع على نفس الجهاز: بصمة PBKDF2 للرقم السري (200 ألف دورة) — ما ينحفظ الرقم نفسه */
+async function pinHashLocal(pin, salt){
+  const enc = new TextEncoder(), key = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 200000, hash: 'SHA-256' }, key, 256);
+  return btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
+}
+async function pinRemember(pin){
+  try { const salt = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)) + Date.now(); LS.set('dftr:pinh', JSON.stringify({ s: salt, h: await pinHashLocal(pin, salt) })); LS.del('dftr:pinf'); } catch(e){}
+}
+async function pinLocalOk(pin){
+  try { const o = JSON.parse(LS.get('dftr:pinh') || 'null'); if(!o) return null; return (await pinHashLocal(pin, o.s)) === o.h; } catch(e){ return null; }
+}
+function authFrame(title, sub, body){
+  document.body.classList.add('locked');
+  return '<div class="lk"><img class="lg" src="icon-180.png" alt=""><h3>' + title + '</h3><p>' + sub + '</p><span class="dev">📱 ' + esc(devName()) + '</span>' + body +
+    '<div class="sec">🔐 اتصال مشفّر · جلسة مربوطة بهذا الجهاز</div></div>';
+}
 function showAuth(){
-  $('app').style.display = 'none'; $('tabbar').style.display = 'none'; $('fab').style.display = 'none';
-  const a = $('auth'); a.style.display = 'block';
+  $('app').style.display = 'none'; $('tabbar').style.display = 'none'; $('fab').style.display = 'none'; drawStatus();
+  const a = $('auth'); a.style.display = 'block'; window.scrollTo(0, 0);
+  a.innerHTML = authFrame(APP_NAME, 'جاري الاتصال…', '');
   api('auth_status', {}).then(r => {
-    if(r && r.ok && r.pinSet && LS.get('dftr:setupDone')) return pinScreen('login');
     if(r && r.ok && r.pinSet) return pinScreen('login');
-    setupScreen();
+    if(r && r.ok) return setupScreen();
+    a.innerHTML = authFrame(APP_NAME, 'ما قدرت أوصل للسكربت — تأكد من النت', '<button class="btn" id="aRetry" style="margin-top:18px;min-width:160px">إعادة المحاولة</button>');
+    $('aRetry').onclick = showAuth;
   });
-  a.innerHTML = '<img class="alogo" src="icon-180.png" alt=""><h3>' + APP_NAME + '</h3><p>جاري الاتصال…</p>';
 }
 function setupScreen(){
   const a = $('auth');
-  a.innerHTML = '<img class="alogo" src="icon-180.png" alt=""><h3>أهلاً في ' + APP_NAME + '</h3><p>أول مرة؟ حط «مفتاح دفتر» اللي طلع لك في السكربت، واختر رقم سري من 6 أرقام.</p>' +
+  a.innerHTML = authFrame('أهلاً في ' + APP_NAME, 'أول مرة؟ حط «مفتاح دفتر» اللي طلع لك في السكربت، واختر رقم سري من 6 أرقام.',
     '<div class="form"><label for="aKey">مفتاح دفتر</label><div class="field"><input id="aKey" autocomplete="off" placeholder="dftr_..."><button class="paste" id="aPaste">لصق</button></div>' +
-    '<label for="aPin">الرقم السري الجديد</label><input id="aPin" class="pin" inputmode="numeric" maxlength="6" type="password">' +
-    '<div class="msg" id="aMsg"></div><button class="btn" id="aGo">ابدأ</button>' +
-    '<button class="link" id="aHave">عندي رقم سري — دخول</button></div>';
+    '<label for="aPin">الرقم السري الجديد</label><input id="aPin" class="pin" inputmode="numeric" maxlength="6" type="password" autocomplete="new-password">' +
+    '<div class="msg" id="aMsg"></div><button class="btn" id="aGo" style="width:100%">ابدأ</button>' +
+    '<button class="link" id="aHave">عندي رقم سري — دخول</button></div>');
   $('aPaste').onclick = async () => { try { $('aKey').value = (await navigator.clipboard.readText()).trim(); } catch(e){ $('aKey').focus(); } };
   $('aHave').onclick = () => pinScreen('login');
   $('aGo').onclick = async () => {
     const key = $('aKey').value.trim(), pin = $('aPin').value.trim();
     if(!/^\d{6}$/.test(pin)) return $('aMsg').textContent = 'الرقم السري 6 أرقام';
     $('aGo').disabled = true; $('aMsg').textContent = '';
-    const r = await api('auth_setup', { key, pin });
+    const r = await api('auth_setup', { key, pin, dev: devName() });
     $('aGo').disabled = false;
-    if(r.ok){ LS.set('dftr:session', r.session); LS.set('dftr:setupDone', '1'); UNLOCKED = true; start(); }
+    if(r.ok){ LS.set('dftr:session', r.session); LS.set('dftr:setupDone', '1'); await pinRemember(pin); UNLOCKED = true; touchAct(); start(); }
     else $('aMsg').textContent = r.error === 'BadKey' ? 'المفتاح غلط' + (r.left ? ' (باقي ' + r.left + ' محاولات)' : '') : r.error === 'Locked' ? 'مقفل ' + r.minutes + ' دقيقة' : errText(r);
   };
 }
-function pinScreen(){
-  const a = $('auth'); let pin = '';
-  a.innerHTML = '<img class="alogo" src="icon-180.png" alt=""><h3>' + APP_NAME + '</h3><p>اكتب رقمك السري</p><div class="dots" id="dots">' + '<i></i>'.repeat(6) + '</div><div class="msg" id="pMsg"></div>' +
+/* mode: 'login' دخول جديد من السكربت · 'unlock' فتح القفل (الجلسة موجودة) */
+function pinScreen(mode){
+  mode = mode || (session() ? 'unlock' : 'login');
+  const a = $('auth'); let pin = '', busy = false;
+  a.innerHTML = authFrame(mode === 'unlock' ? '🔒 دفتر مقفل' : APP_NAME, 'اكتب رقمك السري', '<div class="dots" id="dots">' + '<i></i>'.repeat(6) + '</div><div class="msg" id="pMsg"></div>' +
     '<div class="pad">' + [1,2,3,4,5,6,7,8,9].map(n => '<button data-k="' + n + '">' + n + '</button>').join('') +
-    '<button class="ghostk" data-k="forgot">نسيت؟</button><button data-k="0">0</button><button class="ghostk" data-k="del">⌫</button></div>';
+    '<button class="gk" data-k="forgot">' + (mode === 'unlock' ? 'خروج' : 'نسيت؟') + '</button><button data-k="0">0</button><button class="gk" data-k="del">⌫</button></div>');
   const dots = () => $('dots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('f', i < pin.length));
-  a.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
-    const k = b.dataset.k;
-    if(k === 'forgot') return setupScreen();
+  const bad = m => { pin = ''; dots(); $('dots').classList.add('shake'); setTimeout(() => $('dots').classList.remove('shake'), 400); $('pMsg').textContent = m; };
+  const done = () => { UNLOCKED = true; touchAct(); document.body.classList.remove('shield'); start(); };
+  const press = async k => {
+    if(busy) return;
+    if(k === 'forgot'){ if(mode === 'unlock'){ LS.del('dftr:session'); LS.del('dftr:pinh'); return showAuth(); } return setupScreen(); }
     if(k === 'del'){ pin = pin.slice(0, -1); return dots(); }
     if(pin.length >= 6) return;
     pin += k; dots();
-    if(pin.length === 6){
-      $('pMsg').textContent = '';
-      const r = await api('auth_login', { pin });
-      if(r.ok){ LS.set('dftr:session', r.session); UNLOCKED = true; start(); }
-      else { pin = ''; dots(); $('dots').classList.add('shake'); setTimeout(() => $('dots').classList.remove('shake'), 400);
-        $('pMsg').textContent = r.error === 'Locked' ? 'مقفل ' + r.minutes + ' دقيقة' : r.error === 'BadPin' ? 'الرقم غلط' + (r.left ? ' — باقي ' + r.left : '') : errText(r); }
-    }
-  });
+    if(pin.length < 6) return;
+    $('pMsg').textContent = ''; busy = true;
+    try {
+      if(mode === 'unlock'){
+        /* سريع: نتحقق على الجهاز. بعد 3 محاولات غلط نرجع للسكربت (يعدّ المحاولات ويقفل) */
+        const f = Number(LS.get('dftr:pinf') || 0), loc = f < 3 ? await pinLocalOk(pin) : null;
+        if(loc === true){ LS.del('dftr:pinf'); return done(); }
+        if(loc === false){ LS.set('dftr:pinf', f + 1); return bad('الرقم غلط' + (f + 1 < 3 ? ' — باقي ' + (2 - f) : '')); }
+        let r = await api('auth_unlock', { pin });
+        /* سكربت أقدم ما يعرف auth_unlock: ندخل دخول عادي */
+        if(!r.ok && r.error !== 'BadPin' && r.error !== 'Locked' && r.error !== 'NoSession' && r.error !== 'Network'){ r = await api('auth_login', { pin, dev: devName(), session: session() }); if(r.ok) LS.set('dftr:session', r.session); }
+        if(r.ok){ await pinRemember(pin); return done(); }
+        if(r.error === 'NoSession') return;
+        return bad(r.error === 'Locked' ? 'مقفل ' + r.minutes + ' دقيقة' : r.error === 'BadPin' ? 'الرقم غلط' + (r.left ? ' — باقي ' + r.left : '') : errText(r));
+      }
+      const r = await api('auth_login', { pin, dev: devName() });
+      if(r.ok){ LS.set('dftr:session', r.session); await pinRemember(pin); return done(); }
+      bad(r.error === 'Locked' ? 'مقفل ' + r.minutes + ' دقيقة' : r.error === 'BadPin' ? 'الرقم غلط' + (r.left ? ' — باقي ' + r.left : '') : errText(r));
+    } finally { busy = false; }
+  };
+  a.querySelectorAll('[data-k]').forEach(b => b.onclick = () => press(b.dataset.k));
+  /* الكيبورد على الكمبيوتر */
+  document.onkeydown = e => { if($('auth').style.display === 'none'){ document.onkeydown = null; return; } if(/^\d$/.test(e.key)) press(e.key); else if(e.key === 'Backspace') press('del'); };
 }
 
 /* ---------- البداية ---------- */
@@ -1664,23 +2012,33 @@ function start(){
   if(DEMO){ Demo.load(); S.view = LS.get('dftr:view') || 'home'; render(); setTimeout(subsAuto, 400); return; }
   if(!session()) return showAuth();
   if(prefs.lock && !UNLOCKED) return lockScreen();
+  $('auth').style.display = 'none'; document.body.classList.remove('locked');
   S.view = LS.get('dftr:view') || 'home';
   if(loadCache()) setFresh('ok');
   render();
   sync(true);
 }
-/* قفل التطبيق: يطلب الرقم السري عند الفتح، وإذا رجعت له بعد 3 دقائق */
-let UNLOCKED = false, hiddenAt = 0;
+/* قفل التطبيق: يطلب الرقم السري عند الفتح، وإذا غبت عنه أو تركته بدون لمس أكثر من المدة المختارة */
+let UNLOCKED = false, hiddenAt = 0, lastAct = Date.now();
+function lockMin(){ return [1, 3, 5, 15].indexOf(Number(prefs.lockMin)) >= 0 ? Number(prefs.lockMin) : 3; }
+function touchAct(){ lastAct = Date.now(); }
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, touchAct, { passive: true }));
 function lockScreen(){
+  UNLOCKED = false;
   closeSheet(); $('app').innerHTML = ''; $('app').style.display = 'none'; $('tabbar').style.display = 'none'; $('fab').style.display = 'none';
-  $('fresh').style.display = 'none'; $('dline').innerHTML = '';
-  $('auth').style.display = 'block'; pinScreen();
+  $('fresh').style.display = 'none'; $('dline').innerHTML = ''; drawStatus();
+  $('auth').style.display = 'block'; pinScreen('unlock'); window.scrollTo(0, 0);
 }
 document.addEventListener('visibilitychange', () => {
   if(DEMO || !session() || !prefs.lock) return;
-  if(document.visibilityState === 'hidden') hiddenAt = Date.now();
-  else if(UNLOCKED && hiddenAt && Date.now() - hiddenAt > 3 * 60000){ UNLOCKED = false; lockScreen(); }
+  if(document.visibilityState === 'hidden'){ hiddenAt = Date.now(); document.body.classList.add('shield'); }
+  else {
+    if(UNLOCKED && hiddenAt && Date.now() - hiddenAt > lockMin() * 60000) lockScreen();
+    else document.body.classList.remove('shield');
+  }
 });
+/* قفل بالخمول وهو مفتوح */
+setInterval(() => { if(!DEMO && prefs.lock && UNLOCKED && session() && document.visibilityState === 'visible' && Date.now() - lastAct > lockMin() * 60000) lockScreen(); }, 20000);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && session() && !DEMO && S.at && UNLOCKED){ const age = Date.now() - Date.parse(S.at.replace(' ', 'T') + '+03:00'); if(age > 3 * 60000) sync(true); } });
 
 /* =========================================================
@@ -3953,6 +4311,62 @@ function subForm(s){
   };
 }
 
+/* ===== كتاب اليوم: مقاطع حرفية من «مقدمة ابن خلدون» و«البداية والنهاية» =====
+   النصوص منقولة من نسخ الكتابين في مدونة OpenITI (الشاملة: تاريخ ابن خلدون ط. دار الفكر، البداية والنهاية ط. هجر)
+   ومطابقة حرفاً بحرف. المقطع يبقى لين تحط عليه ✓ «قريته»، والقراءة والنجمة تنحفظ في شيت «كتاب اليوم» */
+const BOOK_Q = [{"id": "K2ca22c", "b": "k", "s": "مقدمة المؤلف", "t": "إذ هو في ظاهره لا يزيد على أخبار عن الأيام والدول، والسوابق من القرون الأول … وفي باطنه نظر وتحقيق، وتعليل للكائنات ومبادئها دقيق"}, {"id": "B6c1886", "b": "b", "s": "أحداث سنة ٦٥٦هـ — سقوط بغداد", "t": "وعادت بغداد بعدما كانت آنس المدن كلها كأنها خراب ليس فيها أحد إلا القليل من الناس، وهم في خوف وجوع وذلة وقلة"}, {"id": "K143354", "b": "k", "s": "الباب الأول — المقدمة الأولى", "t": "ويعبر الحكماء عن هذا بقولهم الإنسان مدني بالطبع أي لا بد له من الاجتماع"}, {"id": "B69abc7", "b": "b", "s": "عمر بن عبد العزيز لسليمان بن عبد الملك في الحج", "t": "يا أمير المؤمنين، هؤلاء رعيتك اليوم وهم غدا خصماؤك"}, {"id": "K81adb9", "b": "k", "s": "الفصل الثالث والعشرون من الباب الثاني", "t": "ولذلك ترى المغلوب يتشبه أبدا بالغالب في ملبسه ومركبه وسلاحه في اتخاذها وأشكالها بل وفي سائر أحواله"}, {"id": "B50b229", "b": "b", "s": "من كلام الأحنف بن قيس", "t": "وقد سئل عن الحلم ما هو؟ فقال: الذل مع الصبر"}, {"id": "Kfcd7eb", "b": "k", "s": "الفصل الثالث والعشرون من الباب الثاني", "t": "والسبب في ذلك أن النفس أبدا تعتقد الكمال في من غلبها وانقادت إليه"}, {"id": "B940b88", "b": "b", "s": "من كلام الأحنف بن قيس", "t": "وجدت الحلم أنصر لي من الرجال"}, {"id": "K41bf43", "b": "k", "s": "الفصل الرابع عشر من الباب الثالث", "t": "إلا أن الدولة في الغالب لا تعدو أعمار ثلاثة أجيال"}, {"id": "B29fea7", "b": "b", "s": "من كلام الأحنف بن قيس", "t": "أحي معروفك بإماتة ذكره"}, {"id": "Kaba2aa", "b": "k", "s": "الفصل الثالث والأربعون من الباب الثالث", "t": "اعلم أن العدوان على الناس في أموالهم ذاهب بآمالهم في تحصيلها واكتسابها"}, {"id": "B31c04e", "b": "b", "s": "من كلام الأحنف بن قيس", "t": "وقال له رجل: بم سدت قومك؟ قال: بتركي من أمرك ما لا يعنيني، كما عناك من أمري ما لا يعنيك"}, {"id": "Kb3c985", "b": "k", "s": "الفصل الثالث والأربعون من الباب الثالث", "t": "والعمران ووفوره ونفاق أسواقه إنما هو بالأعمال وسعي الناس في المصالح والمكاسب ذاهبين وجائين"}, {"id": "B86c639", "b": "b", "s": "من كلام خالد بن يزيد بن معاوية", "t": "أقرب شيء الأجل، وأبعد شيء الأمل، وأرجى شيء العمل"}, {"id": "K772bb3", "b": "k", "s": "الفصل الخامس من الباب الثاني", "t": "قد ألقوا السلاح وتوالت على ذلك منهم الأجيال"}, {"id": "B55329a", "b": "b", "s": "من كلام الحسن البصري", "t": "لأن يكون في فعال الرجل فضل عن قوله خير من أن يكون في قوله فضل عن فعاله"}, {"id": "Kd9099c", "b": "k", "s": "الفصل الرابع من الباب الثاني", "t": "وسببه أن النفس إذا كانت على الفطرة الأولى كانت متهيئة لقبول ما يرد عليها وينطبع فيها من خير أو شر"}, {"id": "B2b1d81", "b": "b", "s": "إياس بن معاوية لرجل اغتاب أخاه", "t": "أفسلم منك الروم والسند والهند والترك ولم يسلم منك أخوك المسلم؟"}, {"id": "K582885", "b": "k", "s": "الفصل الرابع والعشرون من الباب الثاني", "t": "وفيه والله أعلم سر آخر وهو أن الإنسان رئيس بطبعه بمقتضى الاستخلاف الذي خلق له"}, {"id": "Bf5f18c", "b": "b", "s": "من كلام الفضيل بن عياض", "t": "العمل لأجل الناس شرك، وترك العمل لأجل الناس رياء، والإخلاص أن يعافيك الله منهما"}, {"id": "K138699", "b": "k", "s": "الفصل الرابع من الباب الثالث", "t": "وإذا انصرفت إلى الحق ورفضت الدنيا والباطل وأقبلت على الله اتحدت وجهتها فذهب التنافس وقل الخلاف وحسن التعاون والتعاضد"}, {"id": "B4eebfa", "b": "b", "s": "من كلام الفضيل بن عياض", "t": "لو أن لي دعوة مستجابة لدعوت بها لإمام عامة ; فإنه إذا صلح أمنت البلاد والعباد"}, {"id": "K86e2b3", "b": "k", "s": "الفصل الرابع والعشرون من الباب الثالث", "t": "ويعود حسن الملكة إلى الرفق"}, {"id": "B67a2ba", "b": "b", "s": "من كلام بشر الحافي", "t": "من أحب الدنيا فليتهيأ للذل"}, {"id": "K576db5", "b": "k", "s": "الفصل الرابع والعشرون من الباب الثالث", "t": "فالسلطان من له رعية والرعية من لها سلطان"}, {"id": "Bac273a", "b": "b", "s": "من كلام عبد الحميد الكاتب", "t": "العلم شجرة، ثمرتها الألفاظ، والفكر بحر لؤلؤه الحكمة"}, {"id": "K906561", "b": "k", "s": "الفصل السادس والأربعون من الباب الثالث", "t": "والهرم من الأمراض المزمنة التي لا يمكن دواؤها ولا ارتفاعها لما أنه طبيعي والأمور الطبيعية لا تتبدل"}, {"id": "B0c56d1", "b": "b", "s": "من كلام أحمد بن عاصم الأنطاكي", "t": "إذا أردت صلاح قلبك فاستعن عليه بحفظ لسانك"}, {"id": "Ke7cd18", "b": "k", "s": "الفصل الثامن عشر من الباب الرابع", "t": "أن العمران كله من بداوة وحضارة وملك وسوقة له عمر محسوس كما أن للشخص الواحد من أشخاص المكونات عمرا محسوسا"}, {"id": "Bf421f8", "b": "b", "s": "من كلام أحمد بن عاصم الأنطاكي", "t": "من الغنيمة الباردة أن تصلح ما بقي من عمرك فيغفر لك ما مضى منه"}, {"id": "K9df88b", "b": "k", "s": "الفصل السادس من الباب الخامس", "t": "ومن هذا اشتهر بين الناس أن الكامل في المعرفة محروم من الحظ"}, {"id": "Bae01bf", "b": "b", "s": "من كلام أبي سعيد الخراز", "t": "العافية تستر البر والفاجر، فإذا جاءت البلوى تبين عندها الرجال"}, {"id": "K09248b", "b": "k", "s": "الفصل الثالث عشر من الباب الخامس — في الاحتكار", "t": "ومما اشتهر عند ذوي البصر والتجربة في الأمصار أن احتكار الزرع لتحين أوقات الغلاء مشئوم"}, {"id": "Ba9a94e", "b": "b", "s": "من كلام أبي سعيد الخراز", "t": "الاشتغال بوقت ماض تضييع وقت حاضر"}, {"id": "K2444eb", "b": "k", "s": "الفصل الثالث والثلاثون من الباب الخامس", "t": "فلهذا كانت الحنكة في التجربة تفيد عقلا والحضارة الكاملة تفيد عقلا"}, {"id": "Bc7ea26", "b": "b", "s": "من كلام أبي عثمان المازني", "t": "والله ما عز ذو باطل قط، ولو طلع القمر من جبينه، ولا ذل ذو حق قط، ولو أصفق العالم عليه"}, {"id": "Kb4a607", "b": "k", "s": "الفصل الأول من الباب السادس", "t": "وإنما تميز عنها بالفكر الذي يهتدي به لتحصيل معاشه … وعن هذا الفكر تنشأ العلوم"}, {"id": "B1d103a", "b": "b", "s": "من كلام أبي يعقوب النهرجوري", "t": "مفاوز الدنيا تقطع بالأقدام، ومفاوز الآخرة تقطع بالقلوب"}, {"id": "K472f91", "b": "k", "s": "الفصل الرابع والثلاثون من الباب السادس", "t": "اعلم أنه مما أضر بالناس في تحصيل العلم والوقوف على غاياته كثرة التآليف"}, {"id": "B5adce7", "b": "b", "s": "من كلام الخليفة الهادي", "t": "إن الرضا قد كفاك مؤنة الاعتذار"}, {"id": "K8daf4f", "b": "k", "s": "الفصل الأربعون من الباب السادس", "t": "فينبغي للمعلم في متعلمه والوالد في ولده أن لا يستبدا عليهما في التأديب"}, {"id": "B200d4a", "b": "b", "s": "من كلام إبراهيم الإمام", "t": "الكامل المروءة من أحرز دينه، ووصل رحمه، واجتنب ما يلام عليه"}, {"id": "Kd35b6d", "b": "k", "s": "الفصل الأربعون من الباب السادس", "t": "ومن كان مرباه بالعسف والقهر من المتعلمين أو المماليك أو الخدم سطا به القهر وضيق عن النفس في انبساطها وذهب بنشاطها"}, {"id": "Be952b9", "b": "b", "s": "من كلام القاضي أبي يوسف", "t": "من طلب المال بالكيمياء أفلس، ومن تتبع غرائب الحديث كذب، ومن طلب العلم بالكلام تزندق"}, {"id": "K204cab", "b": "k", "s": "الفصل الحادي والأربعون من الباب السادس", "t": "فعلى قدر كثرة الشيوخ يكون حصول الملكات ورسوخها"}, {"id": "Bffc399", "b": "b", "s": "سعد بن أبي وقاص لابنه مصعب", "t": "يا بني، إذا طلبت شيئا فاطلبه بالقناعة، فإنه من لا قناعة له لم يغنه المال"}, {"id": "K6672fd", "b": "k", "s": "الباب الأول — المقدمة الخامسة", "t": "فإن النفس إذا ألفت شيئا صار من جبلتها وطبيعتها لأنها كثيرة التلون"}, {"id": "Bf6f25e", "b": "b", "s": "من كلام مسلمة بن عبد الملك", "t": "مروءتان ظاهرتان ; الرياش والفصاحة"}, {"id": "Kb505f3", "b": "k", "s": "المقدمة — في فضل علم التاريخ", "t": "أن عوائد كل جيل تابعة لعوائد سلطانه كما يقال في الأمثال الحكمية الناس على دين الملك"}, {"id": "B8417a2", "b": "b", "s": "من كلام أبي علي الدقاق", "t": "من تواضع لأحد لأجل دنياه ذهب ثلثا دينه"}, {"id": "K84095e", "b": "k", "s": "المقدمة — في فضل علم التاريخ", "t": "فالماضي أشبه بالآتي من الماء بالماء"}, {"id": "K805acc", "b": "k", "s": "الكتاب الأول — من كلام الموبذان للملك بهرام", "t": "ولا سبيل للعمارة إلا بالعدل والعدل الميزان المنصوب بين الخليقة"}];
+const BOOK_N = { k: 'مقدمة ابن خلدون', b: 'البداية والنهاية' };
+const BOOK_A = { k: 'عبد الرحمن بن خلدون', b: 'الحافظ ابن كثير' };
+function bookRow(id){ return (S.data.book || []).find(r => r.id === id) || null; }
+function bookRead(q){ const r = bookRow(q.id); return !!(r && r.read); }
+function bookStar(q){ const r = bookRow(q.id); return !!(r && r.star); }
+/* مقطع اليوم: لو قريت اليوم شي يبقى هو، وإلا أول مقطع ما قريته (بالترتيب) */
+function bookToday(){
+  const today = todayKey(), rows = S.data.book || [];
+  const readToday = rows.filter(r => r.read && String(r.read).slice(0, 10) === today).sort((a, b) => String(b.read).localeCompare(String(a.read)))[0];
+  if(S.bookAhead){ const q = BOOK_Q.find(x => x.id === S.bookAhead); if(q && !bookRead(q)) return q; S.bookAhead = null; }
+  if(readToday){ const q = BOOK_Q.find(x => x.id === readToday.id); if(q) return q; }
+  return BOOK_Q.find(q => !bookRead(q)) || BOOK_Q[BOOK_Q.length - 1];
+}
+function bookNext(after){ const i = BOOK_Q.indexOf(after); for(let j = 1; j <= BOOK_Q.length; j++){ const q = BOOK_Q[(i + j) % BOOK_Q.length]; if(!bookRead(q)) return q; } return null; }
+function bookSave(q, patch, msg){
+  const r = Object.assign({ id: q.id, book: BOOK_N[q.b], source: q.s, text: q.t, read: '', star: '' }, bookRow(q.id) || {}, patch);
+  delete r._r; save('book', r, ['book'], msg || false);
+}
+function bookCardHTML(){
+  const q = bookToday(); if(!q) return '';
+  const rd = bookRead(q), st = bookStar(q), nRead = BOOK_Q.filter(bookRead).length, nStar = (S.data.book || []).filter(r => r.star).length;
+  const nx = rd ? bookNext(q) : null;
+  return '<section class="card bk bq-' + q.b + (rd ? ' done' : '') + '" id="bkCard"><div class="bq-h"><span class="bq-ic">' + (q.b === 'k' ? '📜' : '📖') + '</span><div><b>كتاب اليوم</b><small>' + BOOK_N[q.b] + ' · ' + BOOK_A[q.b] + '</small></div>' +
+    '<button class="bq-st' + (st ? ' on' : '') + '" id="bkStar" aria-label="أعجبني">' + (st ? '★' : '☆') + '</button></div>' +
+    '<blockquote class="bq-q">«' + esc(q.t) + '»</blockquote><div class="bq-s">— ' + esc(q.s) + '</div>' +
+    '<div class="bq-f">' + (rd ? '<span class="bq-ok">✓ قريته' + (nx ? ' — الجاي بكرة' : '') + '</span>' + (nx ? '<button class="bq-nx" id="bkAhead">اقرأ التالي ›</button>' : '')
+      : '<button class="bq-rd" id="bkRead">✓ قريته</button>') +
+    '<button class="bq-lib" id="bkLib"><span class="num">' + nRead + '/' + BOOK_Q.length + '</span>' + (nStar ? ' · ★ <span class="num">' + nStar + '</span>' : '') + '</button></div></section>';
+}
+function bookBind(root){
+  const q = bookToday(); if(!q || !root.querySelector('#bkCard')) return;
+  const rd = $('bkRead'); if(rd) rd.onclick = e => { e.stopPropagation(); S.bookAhead = null; bookSave(q, { read: todayKey() + ' ' + nowHM() }, '✓ قريتها'); };
+  const sb = $('bkStar'); if(sb) sb.onclick = e => { e.stopPropagation(); const on = !bookStar(q); bookSave(q, { star: on ? '⭐' : '' }, on ? '★ انحفظت في المفضلة' : 'شلتها من المفضلة'); };
+  const ah = $('bkAhead'); if(ah) ah.onclick = e => { e.stopPropagation(); const n = bookNext(q); if(n){ S.bookAhead = n.id; render(); } };
+  const lb = $('bkLib'); if(lb) lb.onclick = e => { e.stopPropagation(); bookLibrary(); };
+}
+function nowHM(){ const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+/* المكتبة: المفضلة والمقروءة */
+function bookLibrary(tab){
+  tab = tab || ((S.data.book || []).some(r => r.star) ? 'star' : 'read');
+  const rows = S.data.book || [];
+  const list = BOOK_Q.filter(q => tab === 'star' ? bookStar(q) : bookRead(q));
+  const nRead = BOOK_Q.filter(bookRead).length;
+  openSheet(sheetHead('📚 كتاب اليوم') + '<div class="bq-prog"><i style="width:' + (nRead / BOOK_Q.length * 100) + '%"></i></div><div class="hint" style="text-align:center;margin:6px 0 10px">قريت <b class="num">' + nRead + '</b> من <b class="num">' + BOOK_Q.length + '</b> مقطع</div>' +
+    '<div class="seg" style="display:flex;margin-bottom:10px"><button data-bt="star" class="' + (tab === 'star' ? 'on' : '') + '" style="flex:1">★ المفضلة</button><button data-bt="read" class="' + (tab === 'read' ? 'on' : '') + '" style="flex:1">✓ المقروءة</button></div>' +
+    (list.length ? list.map(q => { const r = rows.find(x => x.id === q.id) || {}; return '<div class="bq-li bq-' + q.b + '"><p>' + esc(q.t) + '</p><div><small>' + BOOK_N[q.b] + ' · ' + esc(q.s) + (r.read ? ' · <span class="num">' + esc(String(r.read).slice(0, 10)) + '</span>' : '') + '</small><button data-bks="' + q.id + '" class="bq-st sm' + (r.star ? ' on' : '') + '">' + (r.star ? '★' : '☆') + '</button></div></div>'; }).join('')
+      : '<div class="empty">' + (tab === 'star' ? 'ما فيه مفضلة للحين — اضغط ☆ على أي مقطع يعجبك' : 'ما قريت شي للحين') + '</div>') +
+    '');
+  document.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => bookLibrary(b.dataset.bt));
+  document.querySelectorAll('[data-bks]').forEach(b => b.onclick = () => { const q = BOOK_Q.find(x => x.id === b.dataset.bks); const on = !bookStar(q); bookSave(q, { star: on ? '⭐' : '' }, on ? '★ انحفظت' : 'انشالت'); setTimeout(() => bookLibrary(tab), 30); });
+}
+
 /* =========================================================
    الرئيسية — «وش وضعي اليوم؟»
    بطاقة اليوم (تقدر تصرف كم + حلقة الشهر) ← شريط القرارات ← رسم الشهر
@@ -4000,84 +4414,113 @@ function sTile(go, cls, icon, title, val, sub, extra){
     '<span class="st">' + title + '</span><b class="sv">' + val + '</b><small>' + sub + '</small>' + (extra || '') + '</button>';
 }
 
+/* خط صغير للصرف اليومي آخر 30 يوم (داخل الشاشة) */
+function sparkDaily(n){
+  const today = todayKey(), vals = [];
+  for(let i = n - 1; i >= 0; i--){ const d = addDays(today, -i); vals.push(sum(txBase(S.data.tx.filter(t => t.date === d)), t => num(t.amount))); }
+  const W = 300, H = 46, mx = Math.max(1, Math.max.apply(null, vals)), x = i => (W * (n - 1 - i) / (n - 1)), y = v => H - 3 - (H - 8) * v / mx;
+  const d = vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+  return '<svg class="nspark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C8CFF" stop-opacity=".45"/><stop offset="1" stop-color="#9C8CFF" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="' + d + ' L' + x(n - 1) + ' ' + H + ' L' + x(0) + ' ' + H + ' Z" fill="url(#spg)"/><path d="' + d + '" fill="none" stroke="#B7ABFF" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' +
+    '<circle cx="' + x(n - 1) + '" cy="' + y(vals[n - 1]) + '" r="3.5" fill="#FF9A52"/></svg>';
+}
+function npanel(title, color, meta, body, cls, go){
+  return '<section class="np ' + (cls || '') + '"' + (go ? ' data-go="' + go + '"' : '') + '><div class="np-h"><h3><i style="--pc:' + (color || 'var(--n-acc)') + '"></i>' + title + '</h3>' + (meta || '') + '</div>' + body + '</section>';
+}
+function kpiBtn(go, color, label, val, unit, sub, subCls, bar){
+  return '<button data-go="' + go + '" style="--kc:' + color + '"><span class="kl">' + label + '</span><span class="kv"><span class="num">' + val + '</span>' + (unit ? '<small>' + unit + '</small>' : '') + '</span>' +
+    (sub ? '<span class="ks ' + (subCls || '') + '">' + sub + '</span>' : '') + (bar != null ? '<span class="kbar"><i style="width:' + Math.max(2, Math.min(100, bar)) + '%"></i></span>' : '') + '</button>';
+}
+/* قائمة التنبيهات: كل شي يحتاج انتباهك من كل الأقسام بمكان واحد */
+function alertsList(){
+  const A = [], today = todayKey();
+  const IB = inboxItems(); IB.slice(0, 4).forEach(x => A.push({ c: '#F26B1D', t: x.t || 'يحتاج قرارك', s: String(x.s || '').replace(/<[^>]+>/g, ''), r: x.a != null && !isNaN(x.a) ? money0(x.a) : '', tag: 'قرار', go: 'inbox' })); if(IB.length > 4) A.push({ c: '#F26B1D', t: '+' + (IB.length - 4) + ' أشياء ثانية تحتاج قرارك', s: '', r: '', tag: 'قرار', go: 'inbox' });
+  subsAll().filter(x => x.next && x.next <= addDays(today, 3)).slice(0, 3).forEach(x => A.push({ c: '#D23F86', t: x.s.name, s: 'تجديد ' + relDay(x.next), r: (x.varies ? '≈' : '') + money0(x.amount), tag: 'اشتراك', go: 'subs' }));
+  tasksOn(today, true).filter(t => !taskDone(t)).slice(0, 3).forEach(t => A.push({ c: '#2F6FEB', t: t.title, s: t.time ? 'الساعة ' + t.time : 'اليوم', r: '', tag: 'مهمة', go: 'cal' }));
+  const wb = S.data.wbills.filter(b => b.status === 'صدرت' || b.status === 'بانتظار الفاتورة');
+  wb.slice(0, 1).forEach(b => A.push({ c: '#2F6FEB', t: 'فاتورة المياه — ' + monthName(String(b.start).slice(0, 7)), s: b.status, r: b.official ? f2(num(b.official)) : '', tag: 'مياه', go: 'nwc' }));
+  const inv = S.data.sukuk.length ? invStats() : null;
+  if(inv && inv.late && inv.late.length) A.push({ c: '#E5484D', t: inv.late.length + ' دفعة متأخرة', s: 'استثماراتي', r: '', tag: 'استثمار', go: 'inv' });
+  const PL = S.plates ? pLive() : [];
+  if(PL.length) A.push({ c: '#5B3DF5', t: 'لوحات جارية: ' + PL.slice(0, 2).map(p => p.plate).join('، '), s: PL.length + ' مزاد', r: '', tag: 'لوحات', go: 'plt' });
+  return A;
+}
+
 VIEWS.home = () => {
   const P = cycleKey(), st = periodStats(P), today = todayKey(), y = addDays(today, -1);
-  const B = budgetRows(), IB = inboxItems();
+  const B = budgetRows();
   const todaySp = sum(txBase(S.data.tx.filter(t => t.date === today)), t => num(t.amount));
   const ySp = sum(txBase(S.data.tx.filter(t => t.date === y)), t => num(t.amount));
   const diff = st.prevTotal ? (st.total - st.prevTotal) / st.prevTotal * 100 : 0;
-  const C1 = [], C2 = [], C3 = [];
+  const H = [];
 
-  /* ١) بطاقة اليوم */
+  /* ١) الشاشة: كم تقدر تصرف اليوم */
   const daysLeft = Math.max(1, st.fullDays - st.days + 1);
   let big, lab, note, ringP;
   if(B.rows.length){
     const budCats = B.rows.map(r => r.n), spToday = sum(txBase(S.data.tx.filter(t => t.date === today && budCats.indexOf(t.category) !== -1)), t => num(t.amount));
     const left = B.tot - (B.spent - spToday), perDay = left / daysLeft, rem = perDay - spToday;
-    lab = rem >= 0 ? 'تقدر تصرف اليوم' : 'تعدّيت حد اليوم بـ';
-    big = money0(Math.abs(rem)); ringP = pct(B.spent, B.tot) * (B.spent > B.tot ? 1.01 : 1);
-    note = B.spent > B.tot ? 'تجاوزت الميزانية بـ <b class="num">' + money0(B.spent - B.tot) + '</b>' : 'باقي <b class="num">' + money0(B.tot - B.spent) + '</b> ر.س لـ ' + daysLeft + ' يوم';
+    lab = rem >= 0 ? 'تقدر تصرف اليوم' : 'تعدّيت حد اليوم بـ'; big = money0(Math.abs(rem)); ringP = pct(B.spent, B.tot);
+    note = B.spent > B.tot ? 'تجاوزت الميزانية بـ <b class="num">' + money0(B.spent - B.tot) + '</b>' : 'باقي <b class="num">' + money0(B.tot - B.spent) + '</b> ر.س لـ <b class="num">' + daysLeft + '</b> يوم';
   } else { lab = 'صرفت اليوم'; big = money0(todaySp); ringP = st.prevTotal ? pct(st.total, st.prevTotal) : 0; note = 'حدّد ميزانيتك وأحسب لك كم تقدر تصرف كل يوم'; }
-  C1.push('<section class="hx-today" data-go="bud"><div class="ht-l"><span class="ht-k">' + lab + '</span><div class="ht-v"><b class="num">' + big + '</b><small>ر.س</small></div><div class="ht-n">' + note + '</div></div>' +
-    '<div class="ht-r">' + ring2(ringP, st.days / st.fullDays * 100, 116) + '<div class="ht-rc"><b class="num">' + Math.round(B.rows.length ? pct(B.spent, B.tot) : ringP) + '٪</b><small>' + (B.rows.length ? 'من الميزانية' : 'من الشهر الماضي') + '</small></div></div>' +
-    '<div class="ht-p"><span>اليوم<b class="num">' + money0(todaySp) + '</b></span><span>أمس<b class="num">' + money0(ySp) + '</b></span><span>' + shortMonth(P) + '<b class="num">' + money0(st.total) + '</b></span></div></section>');
+  H.push('<section class="nscr c8" data-go="bud"><div class="nscr-top"><div><span class="k">' + lab + '</span><div class="v"><b class="num">' + big + '</b><small>ر.س</small></div><div class="n">' + note + '</div></div>' +
+    '<div class="ring">' + ring2(ringP, st.days / st.fullDays * 100, 104) + '<div class="rc"><div><b class="num">' + Math.round(ringP) + '٪</b><small>' + (B.rows.length ? 'من الميزانية' : 'من الشهر الماضي') + '</small></div></div></div></div>' +
+    sparkDaily(30) +
+    '<div class="nscr-row"><div><span>اليوم</span><b class="num">' + money0(todaySp) + '</b></div><div><span>أمس</span><b class="num">' + money0(ySp) + '</b></div><div><span>' + shortMonth(P) + '</span><b class="num">' + money0(st.total) + '</b></div></div></section>');
 
-  /* ٢) شريط القرارات */
-  const tt = tasksOn(today, true).filter(t => !taskDone(t)), subsL = subsAll(), soon = subsL.filter(x => x.next && x.next <= addDays(today, 3));
-  const pills = [];
-  if(IB.length) pills.push('<button class="hpill hot" data-go="inbox"><b class="num">' + IB.length + '</b> تحتاج قرارك ›</button>');
-  pills.push('<button class="hpill" data-go="cal">📋 <b class="num">' + tt.length + '</b> ' + (tt.length === 1 ? 'مهمة' : 'مهام') + ' اليوم</button>');
-  if(soon.length) pills.push('<button class="hpill" data-go="subs">🔁 ' + esc(soon[0].s.name) + ' ' + esc(relDay(soon[0].next)) + (soon.length > 1 ? ' +' + (soon.length - 1) : '') + '</button>');
-  C1.push('<div class="hpills">' + pills.join('') + '</div>');
-  if(IB.length) C1.push(inboxHTML(false));
-  C1.push(agendaHTML());
+  /* ٢) كتاب اليوم */
+  H.push('<div class="c4">' + bookCardHTML() + '</div>');
 
-  /* ٣) رسم الشهر + توزيع التصنيفات */
-  const top = st.cats.slice(0, 5), rest = sum(st.cats.slice(5), x => x.v), segs = top.map((x, i) => ({ n: x.n, v: x.v, c: HPAL[i] })).concat(rest ? [{ n: 'الباقي', v: rest, c: '#CFCBE6' }] : []);
-  C2.push('<section class="card hx-chart" data-go="exp"><div class="hc-h"><div><span class="hc-k">مصاريف ' + monthName(P) + '</span><div class="hc-v"><b class="num">' + money0(st.total) + '</b><small>ر.س</small>' +
-    (st.prevTotal ? '<span class="dch ' + (diff > 0 ? 'up' : 'dn') + '">' + (diff > 0 ? '▲' : '▼') + ' ' + Math.abs(diff).toFixed(0) + '٪</span>' : '') + '</div></div>' +
-    '<div class="hc-f"><small>المتوقع</small><b class="num">' + money0(st.forecast) + '</b></div></div>' +
-    '<div class="cumw">' + cumChart(st) + '</div><div class="hc-lg"><span><i style="background:linear-gradient(90deg,#6A3DE8,#FF8A2A)"></i>هالشهر</span><span><i class="dash"></i>الشهر الماضي</span><span>يومياً <b class="num">' + money0(st.avg) + '</b></span></div>' +
-    (segs.length ? '<div class="stack">' + segs.map(p => '<i style="flex:' + p.v + ';background:' + p.c + '"></i>').join('') + '</div><div class="stleg">' + segs.map(p => '<span><i style="background:' + p.c + '"></i>' + esc(p.n.replace(/^\p{Extended_Pictographic}\S*\s*/u, '')) + ' <b class="num">' + Math.round(pct(p.v, st.total)) + '٪</b></span>').join('') + '</div>' : '') + '</section>');
-
-  /* ٤) الأقسام بالألوان */
-  const iv = S.data.sukuk.length ? invStats() : null, D = S.data.wbills.length ? wData() : null, wc = D && D.cur;
-  const own = S.data.items, wAct = own.filter(i => i.wEnd && String(i.wEnd) >= today);
-  const rc = S.data.receipts.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  const PL = S.plates ? pLive() : [];
-  C2.push('<div class="sgrid">' +
-    sTile('inv', 'g-inv', ICON.inv, 'استثماراتي', iv ? money0(iv.outstanding) : '—', iv ? '+' + money0(iv.distYear) + ' توزيعات ' + today.slice(0, 4) : 'أضف أول استثمار', iv && iv.late.length ? '<em>⏰ ' + iv.late.length + '</em>' : '') +
-    sTile('nwc', 'g-wat', ICON.wat, 'المياه', wc ? f2(wc.billProj) : '—', wc ? f2(wc.cons) + ' م³ هالفترة' : 'ما فيه بيانات', wc ? '<span class="sgauge"><i style="width:' + Math.min(100, pct(wc.cons, wc.lim2)) + '%"></i></span>' : '') +
-    sTile('subs', 'g-sub', ICON.sub, 'الاشتراكات', money0(sum(subsL, x => x.monthly)), subsL.length + ' اشتراك · شهرياً', '<span class="savs">' + subsL.slice(0, 4).map(x => subAvatar(x.s, 22)).join('') + '</span>') +
-    sTile('prs', 'g-pr', ICON.pr, 'كم سعره؟', S.data.products.length + ' منتج', rc ? 'آخر فاتورة ' + esc(rc.store) : 'صوّر أول فاتورة') +
-    sTile('own', 'g-own', ICON.shield, 'الضمانات', own.length + ' غرض', wAct.length + ' ضمان ساري') +
-    sTile('plt', 'g-plt', '<rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M7 10v4M10.5 10v4M14 10h3M14 14h3"/>', 'اللوحات', S.plates ? PL.length + ' جارية' : '…', PL[0] ? esc(PL[0].plate) : 'قائمة المراقبة') +
+  /* ٣) المؤشرات */
+  const iv = S.data.sukuk.length ? invStats() : null, D = S.data.wbills.length ? wData() : null, wc = D && D.cur, subsL = subsAll();
+  const tt = tasksOn(today, true), ttOpen = tt.filter(t => !taskDone(t));
+  H.push('<div class="nk k6 c12">' +
+    kpiBtn('exp', '#F26B1D', 'مصاريف ' + monthName(P), money0(st.total), 'ر.س', st.prevTotal ? (diff > 0 ? '▲ ' : '▼ ') + Math.abs(diff).toFixed(0) + '٪ عن الماضي' : 'يومياً ' + money0(st.avg), diff > 0 ? 'up' : 'dn') +
+    kpiBtn('exp', '#D99A0B', 'المتوقع لنهاية الشهر', money0(st.forecast), 'ر.س', B.rows.length ? 'الميزانية ' + money0(B.tot) : 'بالمعدل الحالي', '', B.rows.length ? pct(st.forecast, B.tot) : null) +
+    kpiBtn('inv', '#0FA37F', 'الاستثمار القائم', iv ? money0(iv.outstanding) : '—', iv ? 'ر.س' : '', iv ? '+' + money0(iv.distYear) + ' توزيعات ' + today.slice(0, 4) : 'أضف أول استثمار') +
+    kpiBtn('nwc', '#2F6FEB', 'فاتورة المياه المتوقعة', wc ? f2(wc.billProj) : '—', wc ? 'ر.س' : '', wc ? f2(wc.cons) + ' م³ · ' + wc.tierProj : 'ما فيه بيانات', '', wc ? pct(wc.cons, wc.lim2) : null) +
+    kpiBtn('subs', '#D23F86', 'الاشتراكات شهرياً', money0(sum(subsL, x => x.monthly)), 'ر.س', subsL.length + ' اشتراك') +
+    kpiBtn('cal', '#5B3DF5', 'مهام اليوم', ttOpen.length + '', 'مفتوحة', tt.length ? (tt.length - ttOpen.length) + ' من ' + tt.length + ' منجزة' : 'ما فيه مهام', '', tt.length ? pct(tt.length - ttOpen.length, tt.length) : null) +
     '</div>');
 
-  /* ٥) الاشتراكات */
-  if(subsL.length){
-    const nx = subsL.filter(x => x.next).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3);
-    C3.push('<section class="card hx-subs" data-go="subs"><h2><span>🔁 اشتراكاتي</span><span class="num" style="font-size:13px;color:var(--sub)">' + money0(sum(subsL, x => x.monthly)) + ' / شهر</span></h2>' +
-      '<div class="hsav">' + subsL.slice(0, 7).map(x => subAvatar(x.s, 38)).join('') + (subsL.length > 7 ? '<i class="sav more">+' + (subsL.length - 7) + '</i>' : '') + '</div>' +
-      nx.map(x => '<div class="hsn"><span>' + esc(x.s.name) + '</span><span>' + esc(relDay(x.next)) + '</span><b class="num">' + (x.varies ? '≈' : '') + money0(x.amount) + '</b></div>').join('') + '</section>');
-  }
-  /* ٦) القوائم */
-  const LN = listNames();
-  C3.push('<section class="card hx-lists"><h2><span>📝 قوائمي</span><button class="link" data-go="lists" style="margin:0;padding:0">الكل ›</button></h2>' +
-    (LN.length ? LN.slice(0, 4).map((n, i) => { const L = listItems().filter(t => t.list === n), o = L.filter(t => !taskDone(t)); return '<button class="hl" data-go="lists" style="--lc:' + LIST_COLORS[i % LIST_COLORS.length] + '"><span>' + esc(n) + '</span><b class="num">' + o.length + '</b><i><em style="width:' + pct(L.length - o.length, L.length) + '%"></em></i></button>'; }).join('')
-      : '<button class="hl" data-go="lists"><span>＋ سوّ أول قائمة (مذاكرة، أغراض…)</span></button>') + '</section>');
-  /* ٧) الميزانية */
-  if(B.rows.length) C3.push('<section class="card hx-bud" data-go="bud"><h2><span>🎯 الميزانية</span><span class="num" style="font-size:13px;color:var(--sub)">' + money0(B.spent) + ' / ' + money0(B.tot) + '</span></h2>' +
-    B.rows.slice(0, 4).map(r => '<div class="hb"><div><span>' + esc(r.n) + '</span><b class="num" style="color:' + r.st.c + '">' + Math.round(r.q) + '٪</b></div><i><em style="width:' + Math.min(100, r.q) + '%;background:' + (r.s > r.b ? '#E5484D' : r.q >= 80 ? '#E86E0E' : '#12897C') + '"></em><u style="right:' + Math.min(100, B.dp) + '%"></u></i></div>').join('') + '</section>');
-  /* ٨) آخر 6 أشهر */
-  const tr = trend6(P), mx = Math.max.apply(null, tr.map(m => m.v).concat([1]));
-  C3.push('<section class="card hx-tr" data-go="exp"><h2><span>📊 آخر 6 أشهر</span><span class="num" style="font-size:12px;color:var(--sub)">متوسط ' + money0(sum(tr.slice(0, 5), m => m.v) / 5) + '</span></h2><div class="trb">' +
-    tr.map((m, i) => '<div><span class="num">' + (m.v >= 1000 ? (m.v / 1000).toFixed(1) + 'k' : money0(m.v)) + '</span><i style="height:' + Math.max(4, pct(m.v, mx)) + '%;' + (i === tr.length - 1 ? 'background:linear-gradient(180deg,#FF8A2A,#E86E0E)' : '') + '"></i><small>' + MONTHS[+m.k.slice(5) - 1].slice(0, 3) + '</small></div>').join('') + '</div></section>');
+  /* ٤) رسم الشهر + التصنيفات */
+  const top = st.cats.slice(0, 5);
+  H.push(npanel('مسار الصرف — ' + monthName(P), '#5B3DF5', '<span class="m">يومياً <b class="num">' + money0(st.avg) + '</b></span>',
+    '<div class="cumw">' + cumChart(st) + '</div><div class="hc-lg"><span><i style="background:linear-gradient(90deg,#5B3DF5,#F26B1D)"></i>هالشهر</span><span><i class="dash"></i>الشهر الماضي</span><span>المتوقع <b class="num">' + money0(st.forecast) + '</b></span></div>',
+    'nch c8', 'exp'));
+  H.push(npanel('أعلى التصنيفات', '#F26B1D', '<span class="m num">' + money0(st.total) + '</span>',
+    top.length ? '<div class="ncat">' + top.map((x, i) => '<div><span>' + esc(x.n) + '</span><b class="num">' + money0(x.v) + '</b><i><em style="width:' + pct(x.v, top[0].v) + '%;background:' + HPAL[i] + '"></em></i></div>').join('') + '</div>' : '<div class="nempty">ما فيه مصاريف هالشهر</div>',
+    'c4', 'exp'));
 
-  return '<div class="hx"><div class="hx1">' + C1.join('') + '</div><div class="hx2">' + C2.join('') + '</div><div class="hx3">' + C3.join('') + '</div></div>';
+  /* ٥) التنبيهات + الأجندة */
+  const AL = alertsList();
+  H.push(npanel('التنبيهات', '#E5484D', '<span class="m">' + (AL.length ? AL.length + ' تنبيه' : 'كل شي تمام') + '</span>',
+    AL.length ? '<div class="nal">' + AL.map(a => '<button data-go="' + a.go + '"><i class="sv" style="--sc:' + a.c + '"></i><span class="t">' + esc(a.t) + (a.s ? '<small>' + esc(a.s) + '</small>' : '') + '</span>' + (a.r ? '<span class="r num">' + a.r + '</span>' : '') + '<span class="tag">' + a.tag + '</span></button>').join('') + '</div>'
+      : '<div class="nempty">✓ ما فيه شي يحتاجك الحين</div>', 'c6'));
+  H.push('<div class="c6">' + agendaHTML() + '</div>');
+
+  /* ٦) الأقسام */
+  const own = S.data.items, PL = S.plates ? pLive() : [];
+  const secs = [['inv', '#0FA37F', ICON.inv, 'الاستثمار', iv ? money0(iv.outstanding) : '—'], ['nwc', '#2F6FEB', ICON.wat, 'المياه', wc ? f2(wc.cons) + ' م³' : '—'],
+    ['subs', '#D23F86', ICON.sub, 'الاشتراكات', subsL.length + ''], ['prs', '#D99A0B', ICON.pr, 'الأسعار', S.data.products.length + ' منتج'],
+    ['own', '#566078', ICON.shield, 'الضمانات', own.length + ' غرض'], ['plt', '#5B3DF5', '<rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M7 10v4M10.5 10v4M14 10h3M14 14h3"/>', 'اللوحات', S.plates ? PL.length + ' جارية' : '…']];
+  H.push(npanel('الأقسام', '#566078', '', '<div class="nsec">' + secs.map(x => '<button data-go="' + x[0] + '" style="--sc:' + x[1] + '"><svg viewBox="0 0 24 24">' + x[2] + '</svg><span>' + x[3] + '</span><small class="num">' + x[4] + '</small></button>').join('') + '</div>', 'c12'));
+
+  /* ٧) القوائم + الميزانية + 6 أشهر */
+  const LN = listNames();
+  H.push(npanel('قوائمي', '#5B3DF5', '<button class="m" data-go="lists">الكل ›</button>',
+    LN.length ? LN.slice(0, 4).map((n, i) => { const L = listItems().filter(t => t.list === n), o = L.filter(t => !taskDone(t)); return '<button class="hl" data-go="lists" style="--lc:' + LIST_COLORS[i % LIST_COLORS.length] + '"><span>' + esc(n) + '</span><b class="num">' + o.length + '</b><i><em style="width:' + pct(L.length - o.length, L.length) + '%"></em></i></button>'; }).join('')
+      : '<button class="hl" data-go="lists"><span>＋ سوّ أول قائمة (مذاكرة، أغراض…)</span></button>', 'c4'));
+  if(B.rows.length) H.push(npanel('الميزانية', '#D99A0B', '<span class="m num">' + money0(B.spent) + ' / ' + money0(B.tot) + '</span>',
+    B.rows.slice(0, 5).map(r => '<div class="hb"><div><span>' + esc(r.n) + '</span><b class="num" style="color:' + r.st.c + '">' + Math.round(r.q) + '٪</b></div><i><em style="width:' + Math.min(100, r.q) + '%;background:' + (r.s > r.b ? '#E5484D' : r.q >= 80 ? '#E8930C' : '#0FA37F') + '"></em><u style="right:' + Math.min(100, B.dp) + '%"></u></i></div>').join(''), 'c4', 'bud'));
+  const tr = trend6(P), mx = Math.max.apply(null, tr.map(m => m.v).concat([1]));
+  H.push(npanel('آخر 6 أشهر', '#0FA37F', '<span class="m">متوسط <b class="num">' + money0(sum(tr.slice(0, 5), m => m.v) / 5) + '</b></span>', '<div class="trb">' +
+    tr.map((m, i) => '<div><span class="num">' + (m.v >= 1000 ? (m.v / 1000).toFixed(1) + 'k' : money0(m.v)) + '</span><i style="height:' + Math.max(4, pct(m.v, mx)) + '%;' + (i === tr.length - 1 ? 'background:linear-gradient(180deg,#FF8A45,#F26B1D)' : '') + '"></i><small>' + MONTHS[+m.k.slice(5) - 1].slice(0, 3) + '</small></div>').join('') + '</div>', B.rows.length ? 'c4' : 'c8', 'exp'));
+
+  return '<div class="nd">' + H.join('') + '</div>';
 };
 VIEWS.home_after = root => {
-  bindInbox(root); bindTaskRows(root);
+  bookBind(root); bindInbox(root); bindTaskRows(root);
   root.querySelectorAll('[data-ag]').forEach(el => el.onclick = e => { e.stopPropagation(); const x = S._ag[+el.dataset.ag]; if(x && x.go) x.go(); });
   const ta = $('agAdd'); if(ta) ta.onclick = e => { e.stopPropagation(); taskForm(null, todayKey()); };
   const act = {
@@ -4085,7 +4528,7 @@ VIEWS.home_after = root => {
     prs: () => { S.sub.pr = 'search'; go('pr'); }, bud: () => { S.period = cycleKey(); go('exp', 'bud'); }, subs: () => go('exp', 'subs'),
     own: () => go('pr', 'own'), plt: () => go('plt'), cal: () => go('cal'), lists: () => { S.calMode = 'lists'; go('cal'); }, inbox: () => go('inbox')
   };
-  root.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { if(e.target.closest('[data-ibx],[data-task],[data-tdone],.ibx button')) return; e.stopPropagation(); act[b.dataset.go] && act[b.dataset.go](); });
+  root.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { if(e.target.closest('[data-ibx],[data-task],[data-tdone],.ibx button,#bkCard')) return; e.stopPropagation(); act[b.dataset.go] && act[b.dataset.go](); });
 };
 
 /* =========================================================
@@ -4368,7 +4811,7 @@ if(DEMO) S.plates = PDemo('plates_data', {});
    ========================================================= */
 
 const Demo = (() => {
-  const KEYS = { wmeter:'id', wbills:'start', tx:'id', merchants:'name', categories:'name', transfers:'id', trules:'key', rules:'id', prices:'id', products:'pid', stores:'key', receipts:'id', sukuk:'id', ops:'id', dues:'id', zakat:'id', items:'id', tasks:'id', subs:'id' };
+  const KEYS = { wmeter:'id', wbills:'start', tx:'id', merchants:'name', categories:'name', transfers:'id', trules:'key', rules:'id', prices:'id', products:'pid', stores:'key', receipts:'id', sukuk:'id', ops:'id', dues:'id', zakat:'id', items:'id', tasks:'id', subs:'id', book:'id' };
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const pick = a => a[Math.floor(rnd() * a.length)];
@@ -4397,7 +4840,7 @@ const Demo = (() => {
     }
     for(let i = 5; i >= 0; i--){ const mk = shiftMonth(monthKey(), -i); [['NETFLIX','📦 اشتراكات',56,'05'],['STC','📱 اتصالات',230,'12'],['SHAHID VIP','📦 اشتراكات',29.9,'18'],['APPLE.COM/BILL','📦 اشتراكات',14.99,'22']].forEach(x => { const d = mk + '-' + x[3]; if(d <= today) D.tx.push({ id: nid('T'), date: d, time: '03:00', merchant: x[0], category: x[1], amount: x[2], currency: 'SAR', card: '0365', pay: 'Apple Pay', type: 'شراء إنترنت', bank: 'مصرف الإنماء', source: 'رسالة', note: '', created: d }); }); }
     for(let i = 5; i >= 0; i--){ const d = shiftMonth(monthKey(), -i) + '-08'; if(d <= today) D.tx.push({ id: nid('T'), date: d, time: '10:00', merchant: 'SAUDI ELECTRICITY COMP - SA', category: '🏠 منزل', amount: [310, 420, 560, 610, 380, 290][i], currency: 'SAR', card: '0365', pay: 'سداد', type: 'سداد فاتورة', bank: 'مصرف الإنماء', source: 'رسالة', note: '', created: d }); }
-    D.subs = [];
+    D.subs = []; D.book = [];
     D.tx.push({ id: nid('T'), date: addDays(today, -2), time: '21:10', merchant: 'AL SAFWA TRADING EST', category: '❓ غير مصنف', amount: 145, currency: 'SAR', card: '0365', pay: 'مدى', type: 'شراء', bank: 'مصرف الإنماء', source: 'رسالة', note: '', created: today });
     D.tx.push({ id: nid('T'), date: addDays(today, -1), time: '13:40', merchant: 'GREEN LEAF CAFE', category: '🍔 مطاعم ومقاهي', amount: 38, currency: 'SAR', card: '1294', pay: 'Apple Pay', type: 'شراء', bank: 'مصرف الراجحي', source: 'رسالة', note: '', created: today });
     D.tx.push({ id: nid('T'), date: addDays(today, -20), time: '12:22', merchant: 'TRA FORUM', category: '🛍️ تسوق', amount: 450, currency: 'TRY', card: '1294', pay: 'Apple Pay', type: 'شراء دولي', bank: 'مصرف الراجحي', source: 'رسالة', note: '', created: today });
@@ -4571,13 +5014,13 @@ VIEWS.set = () => {
     '<div class="flabel">النموذج</div><div class="field"><input id="gModel" class="fin" style="margin:0" value="' + esc(S.settings.AI_MODEL || 'gemini-2.5-flash') + '"><button class="paste" id="gModelSave">حفظ</button></div>' +
     '<p class="hint">المفتاح ينحفظ في السكربت بس، وما يرجع للجوال أبداً.</p></section>');
 
+  H.push(secHTML());
   H.push(pltSettingsHTML());
 
   H.push('<section class="card"><h2>🛟 النسخ الاحتياطي</h2><div id="bkBox"><div class="hint">…</div></div></section>');
 
   H.push('<section class="card"><h2>⚙️ التفضيلات</h2>' +
     '<div class="opt"><div><div class="ol">إخفاء المبالغ عند الفتح</div><div class="os">تظهر بالضغط على 👁</div></div><input type="checkbox" class="tg" id="pPriv"' + (prefs.privacy ? ' checked' : '') + '></div>' +
-    '<div class="opt"><div><div class="ol">🔒 قفل التطبيق بالرقم السري</div><div class="os">يطلبه كل ما فتحت التطبيق أو رجعت له بعد 3 دقائق</div></div><input type="checkbox" class="tg" id="pLock"' + (prefs.lock ? ' checked' : '') + '></div>' +
     '<div class="opt"><div><div class="ol">الهللات</div><div class="os">12.50 أو 13</div></div><input type="checkbox" class="tg" id="pDec"' + (prefs.decimals ? ' checked' : '') + '></div></section>');
 
   const sd = SD();
@@ -4601,9 +5044,6 @@ VIEWS.set = () => {
 
   H.push('<section class="card"><h2>🧪 جرّب رسالة بنك</h2><textarea id="smsT" class="fin" placeholder="الصق رسالة البنك هنا"></textarea><button class="btn ghost" id="smsGo">اقرأها (بدون حفظ)</button><div id="smsOut"></div></section>');
   H.push('<button class="btn ghost" id="sLog">📜 السجل</button>');
-  H.push('<button class="btn ghost" id="sPin">🔑 تغيير الرقم السري</button>');
-  H.push('<button class="btn ghost" id="sOut">🔒 تسجيل خروج من هذا الجهاز</button>');
-  H.push('<button class="btn ghost" id="sOutAll">🚪 تسجيل خروج من كل الأجهزة</button>');
   H.push('<button class="btn" id="sDone">تم</button>');
   return H.join('');
 };
@@ -4615,7 +5055,7 @@ VIEWS.set_after = root => {
   $('sKey').onclick = keySheet;
   $('pPriv').onchange = () => { prefs.privacy = $('pPriv').checked; savePrefs(); };
   $('pDec').onchange = () => { prefs.decimals = $('pDec').checked; savePrefs(); };
-  $('pLock').onchange = () => { prefs.lock = $('pLock').checked; savePrefs(); };
+
   const setS = async o => { const r = await api('settings_save', { settings: o }); if(r.ok){ S.settings = r.settings; saveCache(); toast('✅ انحفظ'); render(); } else toast('⚠️ ' + errText(r)); };
   $('pSD').onchange = () => { S.period = ''; setS({ MONTH_START_DAY: $('pSD').value }); };
   root.querySelectorAll('[data-wr]').forEach(b => b.onclick = () => setS({ WARRANTY_REMIND_DAYS: b.dataset.wr }));
@@ -4641,7 +5081,7 @@ VIEWS.set_after = root => {
       : '<div class="pres bad">' + esc(r.message || r.result || errText(r)) + '</div>';
   };
   $('sLog').onclick = logSheet;
-  $('sPin').onclick = pinChange;
+  secBind();
   $('sOutAll').onclick = async () => {
     const pin = await askPin('خروج من كل الأجهزة', 'كل الأجهزة المسجلة تحتاج الرقم السري من جديد، ومنها هذا الجهاز.'); if(!pin) return;
     const r = await api('auth_logout_all', { pin });
@@ -4723,7 +5163,7 @@ function pinChange(){
   openSheet(sheetHead('تغيير الرقم السري') + '<div class="form"><label>الحالي</label><input id="pc1" class="pin fin" inputmode="numeric" maxlength="6" type="password"><label>الجديد</label><input id="pc2" class="pin fin" inputmode="numeric" maxlength="6" type="password"></div><button class="btn" id="pcGo">تغيير</button>');
   $('pcGo').onclick = async () => {
     const r = await api('auth_change', { pin: $('pc1').value, newPin: $('pc2').value });
-    if(r.ok){ closeSheet(); toast('✅ تغيّر'); } else toast(r.error === 'BadPin' ? 'الرقم الحالي غلط' : r.error === 'PinFormat' ? '6 أرقام' : errText(r));
+    if(r.ok){ pinRemember($('pc2').value); closeSheet(); toast('✅ تغيّر'); } else toast(r.error === 'BadPin' ? 'الرقم الحالي غلط' : r.error === 'PinFormat' ? '6 أرقام' : errText(r));
   };
 }
 
@@ -4747,6 +5187,50 @@ async function backupBox(r){
 
 /* تشغيل */
 start();
+
+/* ===== الأمان: القفل، مدة الجلسة، أجهزتي، سجل الأمان ===== */
+function secHTML(){
+  const idle = Number(S.settings.SESSION_IDLE) || 14;
+  return '<section class="card" id="secCard"><h2>🛡️ الأمان</h2>' +
+    '<div class="opt"><div><div class="ol">🔒 قفل التطبيق بالرقم السري</div><div class="os">يطلبه عند الفتح، وإذا غبت عنه أو تركته بدون لمس — والمبالغ تتغطى في مبدّل التطبيقات</div></div><input type="checkbox" class="tg" id="pLock"' + (prefs.lock ? ' checked' : '') + '></div>' +
+    '<div class="opt" style="display:block' + (prefs.lock ? '' : ';opacity:.45;pointer-events:none') + '" id="lkRow"><div class="ol">يقفل بعد</div><div class="seg" style="display:inline-flex;margin-top:8px" id="pLM">' + [1, 3, 5, 15].map(m => '<button data-lm="' + m + '" class="' + (lockMin() === m ? 'on' : '') + '">' + (m === 1 ? 'دقيقة' : m + ' دقائق').replace('15 دقائق', '15 دقيقة') + '</button>').join('') + '</div></div>' +
+    '<div class="opt" style="display:block"><div class="ol">تنتهي الجلسة إذا ما استخدمت الجهاز</div><div class="os">بعدها يطلب الرقم السري من السكربت مرة ثانية</div><div class="seg" style="display:inline-flex;margin-top:8px" id="pSI">' + [7, 14, 30].map(d => '<button data-si="' + d + '" class="' + (idle === d ? 'on' : '') + '">' + d + ' يوم</button>').join('') + '</div></div>' +
+    '<div class="flabel" style="margin-top:12px">📱 أجهزتي</div><div id="dvBox" class="dvl"><div class="hint">…</div></div>' +
+    '<div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn ghost" id="sPin">🔑 تغيير الرقم السري</button><button class="btn ghost" id="sOthers">📵 خروج الأجهزة الأخرى</button>' +
+    '<button class="btn ghost" id="sOut">🔒 خروج من هذا الجهاز</button><button class="btn ghost" id="sOutAll">🚪 خروج من كل الأجهزة</button></div>' +
+    '<details style="margin-top:12px"><summary class="flabel" style="cursor:pointer">📜 سجل الأمان</summary><div id="slBox" class="slog" style="margin-top:8px"><div class="hint" style="padding:10px">…</div></div></details></section>';
+}
+function devIcon(d){ return /iPhone|Android/.test(d) ? '📱' : /iPad/.test(d) ? '📲' : /Mac|Windows|Linux/.test(d) ? '💻' : '🔑'; }
+function secFill(r){
+  const dv = $('dvBox'), sl = $('slBox'); if(!dv) return;
+  if(!r || !r.ok){ dv.innerHTML = '<div class="hint">' + esc((r && (r.message || errText(r))) || 'ما قدرت أجيب الأجهزة') + '</div>'; return; }
+  dv.innerHTML = r.sessions.map(x => '<div class="dv"><span class="di">' + devIcon(x.dev) + '</span><div><b>' + esc(x.dev) + (x.cur ? '<span class="me">هذا الجهاز</span>' : '') + '</b><small>آخر نشاط <span class="num">' + esc(String(x.last || x.created).slice(5)) + '</span> · ينتهي <span class="num">' + esc(String(x.exp).slice(5, 10)) + '</span></small></div>' +
+    (x.cur ? '' : '<button data-rv="' + esc(x.id) + '" data-rvn="' + esc(x.dev) + '">إلغاء</button>') + '</div>').join('') || '<div class="hint">—</div>';
+  dv.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
+    if(!await ask('إلغاء الجلسة؟', 'الجهاز «' + b.dataset.rvn + '» يحتاج الرقم السري من جديد.', 'ألغِها')) return;
+    b.disabled = true; const x = await api('auth_revoke', { id: b.dataset.rv });
+    if(x.ok){ toast('✅ انلغت جلسة ' + (x.removed || '')); secFill(x); } else { b.disabled = false; toast('⚠️ ' + (x.message || errText(x))); }
+  });
+  if(sl) sl.innerHTML = (r.log || []).map(l => '<div class="' + (/✗|⛔/.test(l.event) ? 'bad' : '') + '"><span>' + esc(String(l.at).slice(5, 16)) + '</span><b>' + esc(l.event) + '</b><small>' + esc(l.device || '') + (l.detail ? ' · ' + esc(l.detail) : '') + '</small></div>').join('') || '<div><span></span><b>فاضي</b></div>';
+}
+function secBind(){
+  if(!$('secCard')) return;
+  $('pLock').onchange = () => { prefs.lock = $('pLock').checked; savePrefs(); if(prefs.lock) UNLOCKED = true; touchAct(); render(); };
+  $('pLM').querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { prefs.lockMin = +b.dataset.lm; savePrefs(); render(); });
+  $('pSI').querySelectorAll('[data-si]').forEach(b => b.onclick = async () => {
+    const r = await api('settings_save', { settings: { SESSION_IDLE: b.dataset.si } });
+    if(r.ok){ S.settings = r.settings || S.settings; S.settings.SESSION_IDLE = b.dataset.si; toast('✅ الجلسة تنتهي بعد ' + b.dataset.si + ' يوم بدون استخدام'); render(); } else toast('⚠️ ' + errText(r));
+  });
+  $('sPin').onclick = pinChange;
+  $('sOthers').onclick = async () => {
+    const pin = await askPin('خروج الأجهزة الأخرى', 'كل الأجهزة غير هذا الجهاز تحتاج الرقم السري من جديد.'); if(!pin) return;
+    const r = await api('auth_logout_others', { pin });
+    if(r.ok){ toast('✅ طلعت ' + (r.removed || 0) + ' أجهزة'); api('auth_sessions', {}).then(secFill); } else toast(pinErr(r));
+  };
+  if(DEMO){ secFill({ ok: true, sessions: [{ id: 'a', dev: devName(), last: todayKey() + ' ' + nowHM(), exp: addDays(todayKey(), 14), cur: true }, { id: 'b', dev: 'Mac · Chrome', last: addDays(todayKey(), -2) + ' 21:14', exp: addDays(todayKey(), 12) }],
+    log: [{ at: todayKey() + ' 08:12:00', event: 'دخول ✓', device: devName() }, { at: addDays(todayKey(), -1) + ' 23:40:00', event: 'رقم سري غلط ✗', device: 'Windows · Edge', detail: 'محاولة 1' }, { at: addDays(todayKey(), -2) + ' 21:14:00', event: 'دخول ✓', device: 'Mac · Chrome' }] }); return; }
+  api('auth_sessions', {}).then(secFill);
+}
 
 </script>
 </body>
