@@ -1044,6 +1044,9 @@ html.ds-glass #toast>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;
 html.ds-glass #toast button{flex:none;border:0;background:#fff;color:#6A3DE8;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;white-space:nowrap}
 /* زجاج ملوّن: البطاقات شفافة شوي فتبان الألوان من وراها */
 html.ds-glass .card,html.ds-glass .ibx,html.ds-glass .kp:not(.hot),html.ds-glass .hpill:not(.hot){background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important;border-color:rgba(255,255,255,.8)!important}
+/* بطاقة المياه الرئيسية: نصها أبيض فلازم خلفية زرقاء (ما تاخذ زجاج البطاقات) */
+html.ds-glass .card.whero{background:linear-gradient(160deg,var(--c-wat2),var(--c-wat) 55%,#2452B0)!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 18px 40px -18px rgba(36,82,176,.55)!important;color:#fff}
+html.ds-glass .card.whero h2::before{display:none}
 
 /* ================= الرئيسية الجديدة + الاشتراكات + القوائم ================= */
 .hx{display:grid;gap:14px}
@@ -1245,7 +1248,7 @@ html.ds-glass .card,html.ds-glass .ibx,html.ds-glass .kp:not(.hot),html.ds-glass
 <script src="config.js"></script>
 <script>
 'use strict';
-const VERSION = 'V1.12.2';
+const VERSION = 'V1.12.3';
 const APP_NAME = 'دفتر | DFTR';
 const API_URL = String(window.DFTR_API_URL || '').trim();
 const LS = {
@@ -2681,6 +2684,20 @@ function wBill(c, d, start, isNew){
 }
 function perM3(tier, isNew){ const t = wT(), i = W_TIERS.indexOf(tier); return isNew ? (t.n27.water[i] + t.n27.sewer[i]) * (1 + t.n27.vat) : t.old.rate[i] * (1 + t.old.sewer) * (1 + t.old.vat); }
 
+/* المعدل اليومي للفترة الجارية: بالساعات من قراءة البداية لآخر قراءة (مو بعدد الأيام التقويمية)،
+   وأول أسبوع يُخلط مع معدل الفترة اللي قبل عشان قراءة وحدة بعد تعبئة الخزان ما تطيّر التوقع */
+const W_WARM = 7;
+function wDt(m){ return Date.parse(m.date + 'T' + (/^\d{1,2}:\d{2}/.test(m.time || '') ? String(m.time).padStart(5, '0').slice(0, 5) : '12:00') + ':00'); }
+function wDaily(meter, open, prev){
+  const s0 = num(open.sRead);
+  const st = meter.filter(m => Math.abs(m.value - s0) < 0.0005 && m.date <= open.start).slice(-1)[0];
+  const t0 = st ? wDt(st) : Date.parse(open.start + 'T00:00:00');
+  const inP = meter.filter(m => m.date >= open.start && m.date < open.end && m.value <= open.eReadC + 0.0005).slice(-1)[0];
+  const span = inP ? Math.max(0, (wDt(inP) - t0) / 864e5) : 0;
+  const raw = span > 0.25 ? open.cons / span : 0, pd = prev && prev.dailyAvg ? prev.dailyAvg : 0;
+  if(span >= W_WARM || !pd) return raw || (pd || 0);
+  return (open.cons + pd * (W_WARM - span)) / W_WARM;
+}
 function wData(){
   const meter = S.data.wmeter.map(m => Object.assign({}, m, { value: num(m.value) })).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) || a.value - b.value);
   meter.forEach((m, i) => { const p = meter[i - 1]; if(p){ m.diff = m.value - p.value; m.days = daysBetween(p.date, m.date); m.rate = m.days >= 1 ? m.diff / m.days : null; } });
@@ -2699,7 +2716,7 @@ function wData(){
   if(open){
     let lastDate = open.start; meter.forEach(m => { if(m.date < open.end && m.value <= open.eReadC && m.date > lastDate) lastDate = m.date; });
     const elapsed = Math.max(1, Math.min(open.days - 1, daysBetween(open.start, lastDate)) + 1);
-    const daily = open.cons / elapsed, proj = daily * open.days, now = wBill(open.cons, open.days, open.start), pr = wBill(proj, open.days, open.start);
+    const daily = wDaily(meter, open, bills[bills.indexOf(open) - 1]), proj = daily * open.days, now = wBill(open.cons, open.days, open.start), pr = wBill(proj, open.days, open.start);
     const lastM = meter[meter.length - 1];
     const daysLeft = Math.max(0, open.days - elapsed), left = pr.lim2 - open.cons;
     open.dailyAvg = daily;
@@ -4294,7 +4311,7 @@ function pltSettingsHTML(){
     '<div class="kvl"><span>آخر استلام · الأفراد</span><b>' + esc(st.mvp || '—') + '</b></div>' +
     '<div class="kvl"><span>آخر إيميل</span><b>' + esc(st.mail || '—') + '</b></div>' +
     (st.pending ? '<div class="kvl"><span>تنبيهات ما وصلت</span><b style="color:var(--bad,#D94060)">' + st.pending + '</b></div>' : '') +
-    (st.mailErr ? '<div class="phelp" style="color:var(--bad,#D94060)">⚠️ آخر خطأ إيميل: ' + esc(st.mailErr) + '<br>الحل: افتح Apps Script ← اختر الدالة <code>pwTestMail</code> ← تشغيل، ووافق على صلاحية الإيميل مرة وحدة.</div>' : '') +
+    (st.mailErr ? '<div class="phelp" style="color:var(--bad,#D94060)">⚠️ آخر خطأ إيميل: ' + esc(st.mailErr) + '</div>' : '') +
     '<button class="btn ghost" id="pltMail" style="margin:6px 0 10px">✉️ إرسال إيميل تجربة</button>' +
     '<div class="phelp">البيانات في Bs-Dftr (تبويبات «مراقبة / سجل / متابعة اللوحات»)، واختصار «Bs-Plate_Watch» يرسل لرابط دفتر برمزه الخاص <code>PLATES_TOKEN</code> من تبويب الإعدادات في الشيت. الرمز هذا يرسل ملفات أبشر بس وما يفتح شي ثاني في دفتر.</div></section>';
 }
