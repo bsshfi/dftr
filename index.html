@@ -1526,7 +1526,7 @@ body.locked .top{display:none!important}body.locked .lk{padding-top:56px}
 <script src="config.js"></script>
 <script>
 'use strict';
-const VERSION = 'V2.0.0';
+const VERSION = 'V2.0.1';
 const APP_NAME = 'دفتر | DFTR';
 const API_URL = String(window.DFTR_API_URL || '').trim();
 const LS = {
@@ -3298,6 +3298,7 @@ function wBillForm(b){
   const box = openSheet(sheetHead('تعديل فاتورة ' + esc(monthName(b.month))) +
     '<div class="row2"><div><div class="flabel">رقم الفاتورة</div><input id="wbN" class="fin" value="' + esc(b.billNo || '') + '"></div><div><div class="flabel">المبلغ الرسمي</div><input id="wbO" class="fin" inputmode="decimal" value="' + esc(b.official != null ? b.official : '') + '"></div></div>' +
     '<div class="row2"><div><div class="flabel">تاريخ الإصدار</div><input id="wbI" type="date" class="fin" value="' + esc(b.issue || '') + '"></div><div><div class="flabel">تاريخ السداد</div><input id="wbP" type="date" class="fin" value="' + esc(b.paid || '') + '"></div></div>' +
+    '<div class="row2"><div><div class="flabel">بداية الفترة</div><input class="fin" value="' + esc(b.start) + '" disabled></div><div><div class="flabel">قراءة البداية</div><input id="wbSR" class="fin" inputmode="decimal" value="' + esc(b.sRead) + '"></div></div>' +
     '<div class="row2"><div><div class="flabel">نهاية الفترة</div><input id="wbE" type="date" class="fin" value="' + esc(b.end) + '"></div><div><div class="flabel">قراءة النهاية</div><input id="wbR" class="fin" inputmode="decimal" value="' + esc(open ? '' : b.eRead) + '"' + (open ? ' placeholder="تلقائي" disabled' : '') + '></div></div>' +
     '<div class="flabel">الحالة</div>' + catChips(st, b.status, 'data-wst') +
     '<div class="flabel">ملاحظات</div><input id="wbT" class="fin rtl" value="' + esc(b.note || '') + '"><button class="btn" id="wbS">حفظ</button>');
@@ -3305,7 +3306,11 @@ function wBillForm(b){
   $('wbS').onclick = () => {
     const row = { start: b.start, billNo: $('wbN').value.trim(), official: $('wbO').value.trim() === '' ? '' : num($('wbO').value), issue: $('wbI').value, paid: $('wbP').value, end: $('wbE').value, status, note: $('wbT').value.trim() };
     if(!open) row.eRead = num($('wbR').value);
+    const sr = num($('wbSR').value); if(sr > 0) row.sRead = sr;
+    if(row.eRead && row.sRead && row.eRead < row.sRead) return toast('⚠️ قراءة النهاية أقل من البداية');
     closeSheet(); save('wbills', row, ['wbills']);
+    /* نهاية هالفاتورة = بداية اللي بعدها (نفس اللي يسويه السكربت) */
+    if(row.eRead){ const nx = S.data.wbills.find(x => x.start === row.end || x.start === b.end); if(nx && Math.abs(num(nx.sRead) - row.eRead) > 0.0005){ nx.sRead = row.eRead; render(); } }
   };
 }
 
@@ -3429,7 +3434,8 @@ function dismissed(){
 }
 function saveDismissed(d){
   const lim = addDays(todayKey(), -400);
-  Object.keys(d).forEach(k => { if(String(d[k]) < lim) delete d[k]; });
+  const pm = addDays(todayKey().slice(0, 8) + '01', -1).slice(0, 7);   /* الشهر الماضي */
+  Object.keys(d).forEach(k => { const m = /^bud:(\d{4}-\d{2})/.exec(k); if(String(d[k]) < lim || (m && m[1] < pm)) delete d[k]; });
   const v = JSON.stringify(d);
   S.settings.IBX_HIDE = v; LS.del('dftr:dismiss');
   bg('settings_save', { settings: { IBX_HIDE: v } }, null, null, r => { if(r.settings) S.settings = r.settings; saveCache(); });
