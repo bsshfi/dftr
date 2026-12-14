@@ -1743,8 +1743,8 @@ html.ds-noc .card.bk:not(.bq-k):not(.bq-b) .bq-ic{background:#F4EDE4}
 .dt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.ds-noc .bq-rd{border:0!important;box-shadow:none!important}
 @media (min-width:900px){
-  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
-  .mgrid .mgrp:first-child{grid-row:span 2}
+  .mnugrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+  .mnugrid .mgrp:first-child{grid-row:span 2}
 }
 .lk2{background:linear-gradient(180deg,#A9C1D4 0,#DCDAD5 38%,#F4EDE4 70%)!important}
 @media (min-width:900px){.lk2 .main{background:transparent}}
@@ -1789,7 +1789,7 @@ html.ds-noc .bq-rd{border:0!important;box-shadow:none!important}
 <script src="config.js"></script>
 <script>
 'use strict';
-const VERSION = 'V3.0.0';
+const VERSION = 'V3.0.1';
 const APP_NAME = 'دفتر | DFTR';
 const API_URL = String(window.DFTR_API_URL || '').trim();
 const LS = {
@@ -5648,7 +5648,7 @@ VIEWS.menu = () => {
   const pl = S.plates ? pLive().length : 0;
   const H = [];
   H.push('<div class="mhead"><h2>القائمة</h2><p>كل أقسام دفتر في مكان واحد</p></div>');
-  H.push('<div class="mgrid">');
+  H.push('<div class="mnugrid">');
   H.push('<section class="mgrp"><h3>المال</h3><div class="mlist">' +
     mRow('exp:sum', 'exp', '#F5841F', 'مصاريفي', 'صرفت ' + money0(st.total) + ' ر.س هالشهر', pend ? { t: pend + ' للمراجعة', hot: 1 } : null) +
     mRow('exp:bud', 'bud', '#C98A1B', 'الميزانية', B.rows.length ? money0(B.spent) + ' من ' + money0(B.tot) + ' ر.س' : 'ما حددت ميزانية') +
@@ -5873,6 +5873,61 @@ Demo.load = (orig => function(){
     { id: 'LDEMO3', dir: 'لي', person: 'سعد', amount: 250, paid: 250, date: addDays(t, -70), payments: addDays(t, -50) + ':250', status: 'مسدد' }
   ];
 })(Demo.load);
+
+/* ---------- V3.0.1: قراءة الفاتورة بثبات ----------
+   الصورة تتصغّر حسب المساحة (مو الطول بس) عشان الفواتير الطويلة تبقى مقروءة،
+   وكل قراءة لها رقم مهمة: لو انقطع الاتصال وهو ينتظر، يسأل السكربت عن النتيجة بدل ما يفشل */
+resizeImage = function(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      const sc = Math.min(1, Math.sqrt(2400000 / (w * h)), 3400 / Math.max(w, h));
+      const c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.8).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+};
+function rcptStage(t, s){ const b = $('rcStage'); if(b) b.innerHTML = '<b>' + t + '</b><div class="hint">' + (s || '') + '</div>'; }
+async function rcptRead(img){
+  const job = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  for(let attempt = 1; attempt <= 3; attempt++){
+    if(attempt > 1) rcptStage('أعيد المحاولة (' + attempt + ' من 3)…', 'الاتصال تقطّع، أكمل من حيث وقفت');
+    const r = await api('rcpt_read', { image: img, mime: 'image/jpeg', job }, 1);
+    if(r.ok || (r.error && r.error !== 'Network' && !transient(r))) return r;
+    /* انقطع الاتصال: يمكن السكربت مكمّل القراءة — نسأل عن النتيجة قبل ما نعيد الإرسال */
+    rcptStage('أتأكد من النتيجة…', 'Gemini يمكن خلّص — أسأل السكربت');
+    for(let p = 0; p < 20; p++){
+      await sleep(p ? 4000 : 1500);
+      const q = await api('rcpt_poll', { job }, 2);
+      if(q.ok) return q;
+      if(q.error === 'Pending'){ rcptStage('Gemini لسه يقرأ…', 'فاتورة طويلة — ثواني وتخلص'); continue; }
+      if(q.error === 'NoJob') break;          /* ما وصل الطلب أصلاً ← نعيد الإرسال */
+      if(q.error === 'Network') continue;     /* الشبكة لسه مقطوعة ← ننتظر */
+      return q;
+    }
+  }
+  return { ok: false, error: 'Network', message: 'الاتصال ضعيف — جرّب بعد شوي أو أدخلها يدوي' };
+}
+receiptFromFile = async function(file){
+  openSheet('<div class="pupl" style="padding:26px 6px"><div class="spin1"></div><div id="rcStage"><b>أجهّز الصورة…</b></div></div>');
+  let img;
+  try { img = await resizeImage(file); } catch(e){ closeSheet(); return toast('⚠️ ما قدرت أفتح الصورة'); }
+  rcptStage('Gemini يقرأ الفاتورة…', 'عادةً 5 إلى 20 ثانية — خلّك على الصفحة');
+  const r = await rcptRead(img);
+  if(!r.ok){
+    openSheet(sheetHead('ما انقرأت') + '<div class="pres bad">' + esc(r.message || errText(r)) + '</div><div class="btns"><button class="btn ghost" id="toMan">✍️ أدخلها يدوي</button><button class="btn" id="reTry">↻ حاول مرة ثانية</button></div>');
+    $('toMan').onclick = () => receiptReview({ store: '', date: todayKey(), items: [], source: 'يدوي' });
+    $('reTry').onclick = () => receiptFromFile(file);
+    return;
+  }
+  r.draft.storeRaw = r.draft.store;
+  receiptReview(r.draft);
+};
 
 start();
 </script>
