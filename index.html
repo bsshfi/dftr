@@ -1748,6 +1748,7 @@ html.ds-noc .bq-rd{border:0!important;box-shadow:none!important}
 }
 .lk2{background:linear-gradient(180deg,#A9C1D4 0,#DCDAD5 38%,#F4EDE4 70%)!important}
 @media (min-width:900px){.lk2 .main{background:transparent}}
+.bqx::before{background:#F5B98A}
 </style>
 </head>
 <body>
@@ -1789,7 +1790,7 @@ html.ds-noc .bq-rd{border:0!important;box-shadow:none!important}
 <script src="config.js"></script>
 <script>
 'use strict';
-const VERSION = 'V3.0.1';
+const VERSION = 'V3.0.2';
 const APP_NAME = 'دفتر | DFTR';
 const API_URL = String(window.DFTR_API_URL || '').trim();
 const LS = {
@@ -4624,7 +4625,7 @@ function bookCardHTML(){
   const q = bookToday(); if(!q) return '';
   const rd = bookRead(q), st = bookStar(q), nRead = BOOK_Q.filter(bookRead).length, nStar = (S.data.book || []).filter(r => r.star).length;
   const nx = rd ? bookNext(q) : null;
-  return '<section class="card bk bq-' + q.b + (rd ? ' done' : '') + '" id="bkCard"><div class="bq-h"><span class="bq-ic">' + (q.b === 'k' ? '📜' : '📖') + '</span><div><b>كتاب اليوم</b><small>' + BOOK_N[q.b] + ' · ' + BOOK_A[q.b] + '</small></div>' +
+  return '<section class="card bk ' + (q.b === 'k' || q.b === 'b' ? 'bq-' + q.b : 'bqx') + (rd ? ' done' : '') + '" id="bkCard"><div class="bq-h"><span class="bq-ic">' + ((typeof BOOK_IC !== 'undefined' && BOOK_IC[q.b]) || (q.b === 'k' ? '📜' : '📖')) + '</span><div><b>كتاب اليوم</b><small>' + BOOK_N[q.b] + ' · ' + BOOK_A[q.b] + '</small></div>' +
     '<button class="bq-st' + (st ? ' on' : '') + '" id="bkStar" aria-label="أعجبني">' + (st ? '★' : '☆') + '</button></div>' +
     '<blockquote class="bq-q">«' + esc(q.t) + '»</blockquote><div class="bq-s">— ' + esc(q.s) + '</div>' +
     '<div class="bq-f">' + (rd ? '<span class="bq-ok">✓ قريته' + (nx ? ' — الجاي بكرة' : '') + '</span>' + (nx ? '<button class="bq-nx" id="bkAhead">اقرأ التالي ›</button>' : '')
